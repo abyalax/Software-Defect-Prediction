@@ -116,7 +116,7 @@ class RunnerCLI:
         """Execute a baseline (TF-IDF + Logistic Regression, or diff-size features only)."""
         from software_defects.config import DatasetConfig
         from software_defects.data.defectors.split_generator import SplitScenario
-        from software_defects.models.baseline_experiment import BaselineExperiment
+        from software_defects.models.baselines.baseline_experiment import BaselineExperiment
 
         dataset_config = DatasetConfig(
             project_root=project_root,
@@ -208,8 +208,8 @@ class RunnerCLI:
         """Fine-tune a Transformer classifier on the train/val split of one scenario."""
         from software_defects.config import DatasetConfig
         from software_defects.data.defectors.split_generator import SplitScenario
-        from software_defects.models.classifier_config import ClassifierConfig, TrainingConfig
-        from software_defects.models.training_experiment import TRAINABLE_MODELS, TrainingExperiment
+        from software_defects.models.experiments.training_experiment import TRAINABLE_MODELS, TrainingExperiment
+        from software_defects.models.training.classifier_config import ClassifierConfig, TrainingConfig
 
         dataset_config = DatasetConfig(
             project_root=project_root,
@@ -229,6 +229,7 @@ class RunnerCLI:
             precision=arguments.precision,
             max_train_samples=arguments.max_train_samples,
             max_val_samples=arguments.max_val_samples,
+            max_test_samples=arguments.max_test_samples,
             checkpoint_every_updates=arguments.checkpoint_every,
         )
         classifier_config = ClassifierConfig(
@@ -245,6 +246,10 @@ class RunnerCLI:
             training_config=training_config,
             classifier_config=classifier_config,
             checkpoint_dir=arguments.checkpoint_dir,
+            evaluate=not arguments.no_evaluate,
+            prune_last=not arguments.keep_last,
+            prune_best=not arguments.keep_best,
+            rerun=arguments.rerun,
         )
         experiment.run(
             scenario=SplitScenario(arguments.scenario),
@@ -255,12 +260,90 @@ class RunnerCLI:
         return 0
 
     @staticmethod
+    def run_evaluate(project_root: Path, arguments: argparse.Namespace) -> int:
+        """Evaluate runs that were trained earlier and still have a best checkpoint, then prune them."""
+        from software_defects.config import DatasetConfig
+        from software_defects.data.defectors.split_generator import GROUP_KFOLD_SCENARIOS, SplitScenario
+        from software_defects.models.evaluation.run_registry import is_smoke_entry, latest_by_run, read_registry
+        from software_defects.models.experiments.training_experiment import TRAINABLE_MODELS, TrainingExperiment
+        from software_defects.models.training.classifier_config import ClassifierConfig, TrainingConfig
+
+        dataset_config = DatasetConfig(project_root=project_root, dataset_name=arguments.dataset)
+        checkpoint_dir = arguments.checkpoint_dir or dataset_config.model_dir
+        seeds = {int(seed) for seed in arguments.seeds.split(",")} if arguments.seeds else None
+
+        entries = [
+            entry
+            for entry in latest_by_run(
+                [e for e in read_registry(dataset_config.run_registry_path) if not is_smoke_entry(e)]
+            ).values()
+            if (arguments.model is None or entry["model"] == arguments.model)
+            and (arguments.scenario is None or entry["scenario"] == arguments.scenario)
+            and (arguments.fold is None or int(entry["fold"]) == arguments.fold)
+            and (seeds is None or int(entry["seed"]) in seeds)
+        ]
+        if not entries:
+            raise ValueError("No finished training runs in the registry match the filters.")
+
+        # One experiment per (model, scenario), configured with the settings recorded for its runs
+        groups: dict[tuple[str, str], list[dict]] = {}
+        for entry in entries:
+            groups.setdefault((entry["model"], entry["scenario"]), []).append(entry)
+        for (model, scenario), group in sorted(groups.items()):
+            recorded = group[0]["training_config"]
+            training_config = TrainingConfig(
+                **{key: recorded[key] for key in TrainingConfig.__dataclass_fields__ if key in recorded}
+            )
+            classifier = group[0].get("classifier_config", {})
+            classifier_config = ClassifierConfig(
+                pretrained_name=TRAINABLE_MODELS[model][1],
+                gradient_checkpointing=classifier.get("gradient_checkpointing", False),
+                cache_dir=str(dataset_config.model_cache_dir),
+            )
+            experiment = TrainingExperiment(
+                config=DatasetConfig(
+                    project_root=project_root,
+                    dataset_name=arguments.dataset,
+                    tokenizer_max_length=training_config.max_length,
+                ),
+                model_key=model,
+                input_dir=arguments.input_dir or dataset_config.processed_dir,
+                training_config=training_config,
+                classifier_config=classifier_config,
+                checkpoint_dir=checkpoint_dir,
+                evaluate=True,
+                prune_last=not arguments.keep_last,
+                prune_best=not arguments.keep_best,
+            )
+            folds = sorted({int(entry["fold"]) for entry in group})
+            for fold in folds:
+                fold_seeds = sorted(int(entry["seed"]) for entry in group if int(entry["fold"]) == fold)
+                by_fold = SplitScenario(scenario) in GROUP_KFOLD_SCENARIOS
+                experiment.evaluate_only(SplitScenario(scenario), fold_seeds, fold if by_fold else None)
+        return 0
+
+    @staticmethod
+    def run_report_results(project_root: Path, arguments: argparse.Namespace) -> int:
+        """Aggregate the evaluated runs into the final tables and the Markdown report."""
+        from software_defects.config import DatasetConfig
+        from software_defects.models.evaluation.results_report import ResultsReport
+
+        dataset_config = DatasetConfig(project_root=project_root, dataset_name=arguments.dataset)
+        ResultsReport(dataset_config).run(
+            models=[arguments.model] if arguments.model else None,
+            scenarios=[arguments.scenario] if arguments.scenario else None,
+            bootstrap=arguments.bootstrap,
+            include_baselines=not arguments.no_baselines,
+        )
+        return 0
+
+    @staticmethod
     def run_benchmark_model(project_root: Path, arguments: argparse.Namespace) -> int:
         """Benchmark one Transformer classifier at full length and print the run-time estimate."""
         from software_defects.config import DatasetConfig
-        from software_defects.models.classifier_config import ClassifierConfig, TrainingConfig
-        from software_defects.models.model_benchmark import ModelBenchmark
-        from software_defects.models.training_experiment import TRAINABLE_MODELS
+        from software_defects.models.experiments.model_benchmark import ModelBenchmark
+        from software_defects.models.experiments.training_experiment import TRAINABLE_MODELS
+        from software_defects.models.training.classifier_config import ClassifierConfig, TrainingConfig
 
         dataset_config = DatasetConfig(project_root=project_root, dataset_name=arguments.dataset)
         benchmark = ModelBenchmark(

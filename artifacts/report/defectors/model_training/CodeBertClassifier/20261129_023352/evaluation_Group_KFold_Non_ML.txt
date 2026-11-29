@@ -1,0 +1,38 @@
+
+------------------------------------------------------------------------------------------------------------------------
+CodeBertClassifier evaluation (Group_KFold_Non_ML)
+------------------------------------------------------------------------------------------------------------------------
+Device: cuda
+Training config: {'learning_rate': 2e-05, 'weight_decay': 0.01, 'epochs': 3, 'batch_size': 4, 'gradient_accumulation_steps': 8, 'warmup_ratio': 0.1, 'max_grad_norm': 1.0, 'max_length': 512, 'length_bucketing': True, 'bucket_pool_factor': 50, 'class_weight': 'balanced', 'precision': 'auto', 'seed': 42, 'max_train_samples': None, 'max_val_samples': None, 'max_test_samples': None, 'eval_batch_size': 32, 'log_every': 50, 'checkpoint_every_updates': 200}
+Pipeline: evaluate on test -> prune last.pt: True, prune best.pt: True
+
+Loaded val: 13,603 rows from C:\Users\abya\python\software-defect\data\processed\split\defectors\Group_KFold_Non_ML\fold_0\codebert\Group_KFold_Non_ML_val.parquet
+Loaded test: 41,623 rows from C:\Users\abya\python\software-defect\data\processed\split\defectors\Group_KFold_Non_ML\fold_0\codebert\Group_KFold_Non_ML_test.parquet
+
+Run codebert_Group_KFold_Non_ML_fold0_seed42: finished earlier, evaluating its saved best checkpoint
+  test (threshold 0.35 from val): PR-AUC=0.4700 F1=0.4388 MCC=0.1411 ROC-AUC=0.6167 | 6.78 ms/sample, checkpoint sha256=151c917e160e
+  pruned 1 file(s), freed 0.46 GB: codebert_Group_KFold_Non_ML_fold0_seed42_best.pt
+  checkpoint folder now uses 11.15 GB
+
+Run codebert_Group_KFold_Non_ML_fold0_seed43: finished earlier, evaluating its saved best checkpoint
+  test (threshold 0.45 from val): PR-AUC=0.4833 F1=0.4773 MCC=0.1601 ROC-AUC=0.6315 | 6.78 ms/sample, checkpoint sha256=43726b5bd151
+  pruned 1 file(s), freed 0.46 GB: codebert_Group_KFold_Non_ML_fold0_seed43_best.pt
+  checkpoint folder now uses 10.68 GB
+
+
+Result is saved on: C:\Users\abya\python\software-defect\artifacts\report\defectors\model_training\CodeBertClassifier\20261129_023352
+
+------------------------------------------------------------------------------------------------------------------------
+CodeBertClassifier evaluation (Group_KFold_Non_ML)
+------------------------------------------------------------------------------------------------------------------------
+Device: cuda
+Training config: {'learning_rate': 2e-05, 'weight_decay': 0.01, 'epochs': 3, 'batch_size': 4, 'gradient_accumulation_steps': 8, 'warmup_ratio': 0.1, 'max_grad_norm': 1.0, 'max_length': 512, 'length_bucketing': True, 'bucket_pool_factor': 50, 'class_weight': 'balanced', 'precision': 'auto', 'seed': 42, 'max_train_samples': None, 'max_val_samples': None, 'max_test_samples': None, 'eval_batch_size': 32, 'log_every': 50, 'checkpoint_every_updates': 200}
+Pipeline: evaluate on test -> prune last.pt: True, prune best.pt: True
+
+Loaded val: 13,108 rows from C:\Users\abya\python\software-defect\data\processed\split\defectors\Group_KFold_Non_ML\fold_1\codebert\Group_KFold_Non_ML_val.parquet
+Loaded test: 36,993 rows from C:\Users\abya\python\software-defect\data\processed\split\defectors\Group_KFold_Non_ML\fold_1\codebert\Group_KFold_Non_ML_test.parquet
+
+Run codebert_Group_KFold_Non_ML_fold1_seed42: finished earlier, evaluating its saved best checkpoint
+  test (threshold 0.34 from val): PR-AUC=0.5223 F1=0.5881 MCC=0.2428 ROC-AUC=0.6746 | 6.59 ms/sample, checkpoint sha256=2ddf8c49c9b0
+  pruned 1 file(s), freed 0.46 GB: codebert_Group_KFold_Non_ML_fold1_seed42_best.pt
+  checkpoint folder now uses 10.22 GB

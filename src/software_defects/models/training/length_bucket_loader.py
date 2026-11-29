@@ -62,6 +62,11 @@ class LengthBucketLoader:
         """Change the shuffle seed so every epoch sees a different order."""
         self._epoch = epoch
 
+    @property
+    def batch_size(self) -> int:
+        """Batch size."""
+        return self._batch_size
+
     def batch_indices(self) -> list[np.ndarray]:
         """Return the sample indices of every batch for the current epoch."""
         n = len(self._input_ids)

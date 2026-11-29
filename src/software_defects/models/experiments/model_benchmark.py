@@ -11,9 +11,9 @@ import torch
 from torch import nn
 
 from software_defects.data.defectors.split_generator import GROUP_KFOLD_SCENARIOS, SplitScenario
-from software_defects.models.classifier_config import ClassifierConfig, TrainingConfig
-from software_defects.models.classifier_trainer import ClassifierTrainer
-from software_defects.models.training_experiment import REPORT_CLASS_NAMES, TRAINABLE_MODELS, ModelFactory
+from software_defects.models.experiments.training_experiment import REPORT_CLASS_NAMES, TRAINABLE_MODELS, ModelFactory
+from software_defects.models.training.classifier_config import ClassifierConfig, TrainingConfig
+from software_defects.models.training.classifier_trainer import ClassifierTrainer
 from software_defects.reporting.reporter import ReportWritter
 
 if TYPE_CHECKING:

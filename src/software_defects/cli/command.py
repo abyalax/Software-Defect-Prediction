@@ -65,6 +65,8 @@ class CommandCLI:
                 arguments.manifest_dir,
             ),
             "train": lambda: RunnerCLI.run_train(project_root, arguments),
+            "evaluate": lambda: RunnerCLI.run_evaluate(project_root, arguments),
+            "report-results": lambda: RunnerCLI.run_report_results(project_root, arguments),
             "benchmark-model": lambda: RunnerCLI.run_benchmark_model(project_root, arguments),
         }
 

@@ -1,0 +1,25 @@
+
+------------------------------------------------------------------------------------------------------------------------
+CodeBertClassifier evaluation (Repository_Level_Split)
+------------------------------------------------------------------------------------------------------------------------
+Device: cuda
+Training config: {'learning_rate': 2e-05, 'weight_decay': 0.01, 'epochs': 3, 'batch_size': 4, 'gradient_accumulation_steps': 8, 'warmup_ratio': 0.1, 'max_grad_norm': 1.0, 'max_length': 512, 'length_bucketing': True, 'bucket_pool_factor': 50, 'class_weight': 'balanced', 'precision': 'auto', 'seed': 42, 'max_train_samples': None, 'max_val_samples': None, 'max_test_samples': None, 'eval_batch_size': 32, 'log_every': 50, 'checkpoint_every_updates': 200}
+Pipeline: evaluate on test -> prune last.pt: True, prune best.pt: True
+
+Loaded val: 14,070 rows from C:\Users\abya\python\software-defect\data\processed\split\defectors\Repository_Level_Split\codebert\Repository_Level_Split_val.parquet
+Loaded test: 67,295 rows from C:\Users\abya\python\software-defect\data\processed\split\defectors\Repository_Level_Split\codebert\Repository_Level_Split_test.parquet
+
+Run codebert_Repository_Level_Split_seed42: finished earlier, evaluating its saved best checkpoint
+  test (threshold 0.31 from val): PR-AUC=0.4846 F1=0.4393 MCC=0.1357 ROC-AUC=0.6114 | 6.72 ms/sample, checkpoint sha256=82aa552e01e4
+  pruned 1 file(s), freed 0.46 GB: codebert_Repository_Level_Split_seed42_best.pt
+  checkpoint folder now uses 6.97 GB
+
+Run codebert_Repository_Level_Split_seed43: finished earlier, evaluating its saved best checkpoint
+  test (threshold 0.29 from val): PR-AUC=0.4990 F1=0.5322 MCC=0.1510 ROC-AUC=0.6240 | 6.75 ms/sample, checkpoint sha256=ff8391657531
+  pruned 1 file(s), freed 0.46 GB: codebert_Repository_Level_Split_seed43_best.pt
+  checkpoint folder now uses 6.50 GB
+
+Run codebert_Repository_Level_Split_seed44: finished earlier, evaluating its saved best checkpoint
+  test (threshold 0.38 from val): PR-AUC=0.5059 F1=0.5581 MCC=0.1721 ROC-AUC=0.6308 | 6.75 ms/sample, checkpoint sha256=f12f79dc7a03
+  pruned 1 file(s), freed 0.46 GB: codebert_Repository_Level_Split_seed44_best.pt
+  checkpoint folder now uses 6.04 GB

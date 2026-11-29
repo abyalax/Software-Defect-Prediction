@@ -6,7 +6,7 @@ import torch
 from torch import nn
 from transformers import T5Config, T5Model
 
-from software_defects.models.classifier_config import ClassifierConfig
+from software_defects.models.training.classifier_config import ClassifierConfig
 
 DEFAULT_PRETRAINED_NAME = "Salesforce/codet5-small"
 

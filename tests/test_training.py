@@ -17,12 +17,12 @@ from software_defects.config import DatasetConfig  # noqa: E402
 from software_defects.data.defectors.pipeline import DefectorsDataPipeline  # noqa: E402
 from software_defects.data.defectors.split_generator import SplitScenario  # noqa: E402
 from software_defects.data.defectors.tokenizer import DefectorsTokenizer  # noqa: E402
-from software_defects.models.classifier_config import ClassifierConfig, TrainingConfig  # noqa: E402
-from software_defects.models.classifier_trainer import ClassifierTrainer  # noqa: E402
-from software_defects.models.codebert_classifier import CodeBertClassifier  # noqa: E402
-from software_defects.models.codet5_small_classifier import CodeT5SmallClassifier  # noqa: E402
-from software_defects.models.length_bucket_loader import LengthBucketLoader  # noqa: E402
-from software_defects.models.training_experiment import TrainingExperiment  # noqa: E402
+from software_defects.models.experiments.training_experiment import TrainingExperiment  # noqa: E402
+from software_defects.models.training.classifier_config import ClassifierConfig, TrainingConfig  # noqa: E402
+from software_defects.models.training.classifier_trainer import ClassifierTrainer  # noqa: E402
+from software_defects.models.training.length_bucket_loader import LengthBucketLoader  # noqa: E402
+from software_defects.models.transformers.codebert_classifier import CodeBertClassifier  # noqa: E402
+from software_defects.models.transformers.codet5_small_classifier import CodeT5SmallClassifier  # noqa: E402
 from tests.conftest import write_raw_jit  # noqa: E402
 
 PAD, EOS, VOCAB = 1, 2, 400  # ids of the offline roberta-like tokenizer fixture
@@ -297,6 +297,7 @@ def test_experiment_end_to_end_smoke(
         ),  # fmt: skip
         model_factory=build,
         tokenizer=tokenizer,
+        evaluate=False,  # training only: keeps best.pt (evaluation and pruning are covered in test_evaluation_pipeline)
     )
     results = experiment.run(SplitScenario.WITHIN_DOMAIN_ML_DL, seeds=[1, 2])
 
@@ -322,7 +323,7 @@ def test_unknown_model_is_rejected(config: DatasetConfig, project_root: Path) ->
 
 
 def test_benchmark_smoke_and_run_time_estimate(config: DatasetConfig) -> None:
-    from software_defects.models.model_benchmark import ModelBenchmark
+    from software_defects.models.experiments.model_benchmark import ModelBenchmark
 
     # Use the real manifests of the repository for the estimate, a tiny random model for the timing
     real = replace(config, project_root=Path(__file__).resolve().parents[1])

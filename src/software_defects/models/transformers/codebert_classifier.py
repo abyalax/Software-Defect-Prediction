@@ -8,7 +8,7 @@ import torch
 from torch import nn
 from transformers import RobertaConfig, RobertaModel
 
-from software_defects.models.classifier_config import ClassifierConfig
+from software_defects.models.training.classifier_config import ClassifierConfig
 
 logging.getLogger("transformers").setLevel(logging.ERROR)
 

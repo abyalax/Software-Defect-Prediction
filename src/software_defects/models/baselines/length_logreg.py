@@ -10,7 +10,7 @@ from sklearn.linear_model import LogisticRegression
 from sklearn.metrics import average_precision_score
 from sklearn.preprocessing import StandardScaler
 
-from software_defects.models.tfidf_logreg import BaselineConfig
+from software_defects.models.baselines.tfidf_logreg import BaselineConfig
 
 if TYPE_CHECKING:
     import pandas as pd

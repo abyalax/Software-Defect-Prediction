@@ -49,6 +49,7 @@ class TrainingConfig:
     # Smoke-test knobs: use only the first N rows of train/val
     max_train_samples: int | None = None
     max_val_samples: int | None = None
+    max_test_samples: int | None = None
     # Evaluation batch size (no gradients, so it can be larger than the training batch)
     eval_batch_size: int = 32
     # Log a line every N optimizer steps

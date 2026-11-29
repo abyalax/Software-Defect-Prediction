@@ -185,6 +185,47 @@ class ParserArgs:
         parser.add_argument(
             "--max-val-samples", type=int, default=None, help="Smoke test: use only the first N validation rows."
         )
+        parser.add_argument(
+            "--max-test-samples", type=int, default=None, help="Smoke test: use only the first N test rows."
+        )
+        parser.add_argument(
+            "--no-evaluate",
+            action="store_true",
+            help="Train only (tuning runs on validation). Default: evaluate every run on the test split right "
+            "after training and save its scores and metrics.",
+        )
+        parser.add_argument(
+            "--keep-last",
+            action="store_true",
+            help="Keep last.pt (resume state). Default: delete it as soon as the run is recorded.",
+        )
+        parser.add_argument(
+            "--keep-best",
+            action="store_true",
+            help="Keep best.pt after the evaluation. Default: delete it once scores, metrics and the checkpoint "
+            "hash are saved (ignored with --no-evaluate, which always keeps it).",
+        )
+        parser.add_argument(
+            "--rerun",
+            action="store_true",
+            help="Train runs again even when they are already finished (default: skip them, or only evaluate "
+            "when their best.pt is still on disk).",
+        )
+
+    @staticmethod
+    def _add_evaluate_arguments(parser: argparse.ArgumentParser) -> None:
+        parser.add_argument("--project-root", type=Path, default=Path.cwd(), help="Project root containing data/.")
+        parser.add_argument("--dataset", type=str, required=True, help="Dataset folder name (e.g., defectors).")
+        parser.add_argument("--model", type=str, default=None, choices=["codebert", "codet5"], help="Default: both.")
+        parser.add_argument(
+            "--scenario", type=str, default=None, choices=MANIFEST_SCENARIO_CHOICES, help="Default: all scenarios."
+        )
+        parser.add_argument("--fold", type=int, default=None, choices=range(5), help="Group K-Fold fold; default all.")
+        parser.add_argument("--seeds", type=str, default=None, help="Comma-separated seeds; default: all registered.")
+        parser.add_argument("--input-dir", type=Path, default=None, help="Default: data/processed/split/<dataset>.")
+        parser.add_argument("--checkpoint-dir", type=Path, default=None, help="Default: artifacts/model/<dataset>.")
+        parser.add_argument("--keep-last", action="store_true", help="Keep last.pt of the evaluated runs.")
+        parser.add_argument("--keep-best", action="store_true", help="Keep best.pt after its evaluation.")
 
     @staticmethod
     def build_parser() -> argparse.ArgumentParser:
@@ -321,6 +362,30 @@ class ParserArgs:
             help="Fine-tune CodeBERT or CodeT5-small on a split scenario (train/val only, test stays untouched).",
         )
         ParserArgs._add_train_arguments(train_parser)
+
+        evaluate_parser = subparsers.add_parser(
+            "evaluate",
+            help="Evaluate trained runs that still have a best.pt (test metrics, scores, hash), then delete it.",
+        )
+        ParserArgs._add_evaluate_arguments(evaluate_parser)
+
+        results_parser = subparsers.add_parser(
+            "report-results",
+            help="Aggregate all evaluated runs into the final tables, per-repository metrics and results.md.",
+        )
+        results_parser.add_argument("--project-root", type=Path, default=Path.cwd())
+        results_parser.add_argument("--dataset", type=str, required=True)
+        results_parser.add_argument("--model", type=str, default=None, choices=["codebert", "codet5"])
+        results_parser.add_argument("--scenario", type=str, default=None, choices=MANIFEST_SCENARIO_CHOICES)
+        results_parser.add_argument(
+            "--bootstrap",
+            type=int,
+            default=0,
+            help="Bootstrap resamples per run for 95%% confidence intervals (0 = off; 1000 takes hours for 70 runs).",
+        )
+        results_parser.add_argument(
+            "--no-baselines", action="store_true", help="Leave the TF-IDF and length baselines out of the table."
+        )
 
         benchmark_parser = subparsers.add_parser(
             "benchmark-model",

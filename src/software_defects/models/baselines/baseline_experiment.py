@@ -16,8 +16,8 @@ from software_defects.data.defectors.split_generator import (
     DefectorsSplitGenerator,
     SplitScenario,
 )
-from software_defects.models.length_logreg import LengthLogRegBaseline
-from software_defects.models.tfidf_logreg import BaselineConfig, TfidfLogRegBaseline
+from software_defects.models.baselines.length_logreg import LengthLogRegBaseline
+from software_defects.models.baselines.tfidf_logreg import BaselineConfig, TfidfLogRegBaseline
 from software_defects.reporting.reporter import ReportWritter
 from software_defects.reporting.utils import get_device
 

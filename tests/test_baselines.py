@@ -15,8 +15,8 @@ from software_defects.data.defectors.split_generator import (
     GROUP_KFOLD_N_FOLDS,
     SplitScenario,
 )
-from software_defects.models.baseline_experiment import BaselineExperiment
-from software_defects.models.length_logreg import FEATURE_NAMES, LengthLogRegBaseline
+from software_defects.models.baselines.baseline_experiment import BaselineExperiment
+from software_defects.models.baselines.length_logreg import FEATURE_NAMES, LengthLogRegBaseline
 from tests.conftest import write_raw_jit
 
 

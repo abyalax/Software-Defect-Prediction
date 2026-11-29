@@ -14,8 +14,8 @@ from sklearn.metrics import average_precision_score, roc_auc_score
 from torch import nn
 from transformers import get_linear_schedule_with_warmup
 
-from software_defects.models.classifier_config import EpochRecord, TrainingConfig, TrainingResult
-from software_defects.models.length_bucket_loader import LengthBucketLoader
+from software_defects.models.training.classifier_config import EpochRecord, TrainingConfig, TrainingResult
+from software_defects.models.training.length_bucket_loader import LengthBucketLoader
 
 NO_DECAY_MARKERS = ("bias", "LayerNorm.weight", "layer_norm.weight")
 
@@ -160,6 +160,17 @@ class ClassifierTrainer:
         result.last_checkpoint = str(self._last_path) if self._last_path else None
         return result
 
+    def load_best(self) -> None:
+        """Load the weights saved at ``best_path`` into the model (for evaluating a finished run)."""
+        if self._best_path is None or not self._best_path.exists():
+            raise FileNotFoundError(f"Best checkpoint not found: {self._best_path}")
+        self._load_best()
+
+    @property
+    def device(self) -> torch.device:
+        """Device the model runs on."""
+        return self._device
+
     @torch.no_grad()
     def predict(self, loader: LengthBucketLoader) -> tuple[np.ndarray, np.ndarray, float]:
         """Score every sample of a loader.
@@ -210,7 +221,7 @@ class ClassifierTrainer:
         loss_sum, n_samples, update = 0.0, 0, 0
         first_batch, carried_samples = 0, 0
         if resume_point is not None:
-            first_batch = self._check_resume_point(resume_point, n_batches)
+            first_batch = self._check_resume_point(resume_point, n_batches, loader.batch_size)
             loss_sum, n_samples = resume_point["loss_sum"], resume_point["n_samples"]
             update = resume_point["updates_done"]
             carried_samples = n_samples
@@ -362,7 +373,7 @@ class ClassifierTrainer:
         result.history = [EpochRecord(**record) for record in state["history"]]
         return state["epoch"], state["elapsed_seconds"], state.get("partial")
 
-    def _check_resume_point(self, point: dict, n_batches: int) -> int:
+    def _check_resume_point(self, point: dict, n_batches: int, loader_batch_size: int) -> int:
         """Validate a mid-epoch point against the current setup; returns the number of batches to skip."""
         config = self._config
         if (point["batch_size"], point["gradient_accumulation_steps"]) != (
@@ -373,6 +384,11 @@ class ClassifierTrainer:
                 "Cannot resume inside an epoch: batch size / gradient accumulation differ from the checkpoint "
                 f"({point['batch_size']}/{point['gradient_accumulation_steps']} vs "
                 f"{config.batch_size}/{config.gradient_accumulation_steps}). Use the original settings."
+            )
+        if point["batch_size"] != loader_batch_size:
+            raise ValueError(
+                f"Cannot resume inside an epoch: loader batch size ({loader_batch_size}) differs from "
+                f"checkpoint batch size ({point['batch_size']}). Use the original settings."
             )
         if point["batches_done"] >= n_batches:
             raise ValueError("Cannot resume inside an epoch: the checkpoint is past the end of this training set")

@@ -1,0 +1,25 @@
+
+------------------------------------------------------------------------------------------------------------------------
+CodeBertClassifier evaluation (ML_to_NonML)
+------------------------------------------------------------------------------------------------------------------------
+Device: cuda
+Training config: {'learning_rate': 2e-05, 'weight_decay': 0.01, 'epochs': 3, 'batch_size': 4, 'gradient_accumulation_steps': 8, 'warmup_ratio': 0.1, 'max_grad_norm': 1.0, 'max_length': 512, 'length_bucketing': True, 'bucket_pool_factor': 50, 'class_weight': 'balanced', 'precision': 'auto', 'seed': 42, 'max_train_samples': None, 'max_val_samples': None, 'max_test_samples': None, 'eval_batch_size': 32, 'log_every': 50, 'checkpoint_every_updates': 200}
+Pipeline: evaluate on test -> prune last.pt: True, prune best.pt: True
+
+Loaded val: 4,040 rows from C:\Users\abya\python\software-defect\data\processed\split\defectors\ML_to_NonML\codebert\ML_to_NonML_val.parquet
+Loaded test: 170,543 rows from C:\Users\abya\python\software-defect\data\processed\split\defectors\ML_to_NonML\codebert\ML_to_NonML_test.parquet
+
+Run codebert_ML_to_NonML_seed42: finished earlier, evaluating its saved best checkpoint
+  test (threshold 0.40 from val): PR-AUC=0.5685 F1=0.6277 MCC=0.2311 ROC-AUC=0.6604 | 6.78 ms/sample, checkpoint sha256=a11cefed3e76
+  pruned 1 file(s), freed 0.46 GB: codebert_ML_to_NonML_seed42_best.pt
+  checkpoint folder now uses 9.75 GB
+
+Run codebert_ML_to_NonML_seed43: finished earlier, evaluating its saved best checkpoint
+  test (threshold 0.28 from val): PR-AUC=0.5723 F1=0.6418 MCC=0.2283 ROC-AUC=0.6620 | 6.77 ms/sample, checkpoint sha256=f41fa680232f
+  pruned 1 file(s), freed 0.46 GB: codebert_ML_to_NonML_seed43_best.pt
+  checkpoint folder now uses 9.29 GB
+
+Run codebert_ML_to_NonML_seed44: finished earlier, evaluating its saved best checkpoint
+  test (threshold 0.16 from val): PR-AUC=0.5660 F1=0.6391 MCC=0.2132 ROC-AUC=0.6537 | 6.77 ms/sample, checkpoint sha256=aa3ec7991727
+  pruned 1 file(s), freed 0.46 GB: codebert_ML_to_NonML_seed44_best.pt
+  checkpoint folder now uses 8.82 GB

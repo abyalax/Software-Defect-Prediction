@@ -98,3 +98,18 @@ class DatasetConfig:
     def run_registry_path(self) -> Path:
         """Tracked registry of fine-tuning runs (one JSON line per run)."""
         return self.artifacts_dir / "report" / self.dataset_name / "model_training" / "run_registry.jsonl"
+
+    @property
+    def model_evaluation_dir(self) -> Path:
+        """Tracked evidence of the final evaluation (``artifacts/report/<dataset>/model_evaluation``)."""
+        return self.artifacts_dir / "report" / self.dataset_name / "model_evaluation"
+
+    @property
+    def evaluation_registry_path(self) -> Path:
+        """Tracked registry of evaluated runs (one JSON line per run: test metrics, threshold, checkpoint hash)."""
+        return self.model_evaluation_dir / "evaluation_registry.jsonl"
+
+    @property
+    def prediction_dir(self) -> Path:
+        """Per-run validation/test scores. They outlive the deleted checkpoints, so every later analysis starts here."""
+        return self.model_evaluation_dir / "scores"
