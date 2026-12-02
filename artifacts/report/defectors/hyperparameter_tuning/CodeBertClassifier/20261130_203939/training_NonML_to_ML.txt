@@ -1,0 +1,46 @@
+
+------------------------------------------------------------------------------------------------------------------------
+CodeBertClassifier training (NonML_to_ML)
+------------------------------------------------------------------------------------------------------------------------
+Device: cuda
+Training config: {'learning_rate': 2e-05, 'weight_decay': 0.01, 'epochs': 3, 'batch_size': 4, 'gradient_accumulation_steps': 8, 'warmup_ratio': 0.1, 'max_grad_norm': 1.0, 'max_length': 512, 'length_bucketing': True, 'bucket_pool_factor': 50, 'class_weight': 'balanced', 'precision': 'auto', 'seed': 42, 'max_train_samples': 15000, 'max_val_samples': 8000, 'max_test_samples': None, 'eval_batch_size': 32, 'log_every': 50, 'checkpoint_every_updates': 200, 'early_stopping_patience': 2, 'early_stopping_min_delta': 0.0}
+Pipeline: train -> prune last.pt: True, prune best.pt: False
+
+Smoke run (row limits set): results are flagged and never reused or reported.
+Loaded train: 15,000 rows from C:\Users\abya\python\software-defect\data\processed\split\defectors\NonML_to_ML\codebert\NonML_to_ML_train.parquet
+Loaded val: 8,000 rows from C:\Users\abya\python\software-defect\data\processed\split\defectors\NonML_to_ML\codebert\NonML_to_ML_val.parquet
+
+Run codebert_NonML_to_ML_seed42: train=15,000 val=8,000 effective batch=32 precision=bf16
+    epoch 1 update 50: running loss 0.6962
+    epoch 1 update 100: running loss 0.6920
+    epoch 1 update 150: running loss 0.6842
+    epoch 1 update 200: running loss 0.6828
+    epoch 1 update 250: running loss 0.6787
+    epoch 1 update 300: running loss 0.6766
+    epoch 1 update 350: running loss 0.6721
+    epoch 1 update 400: running loss 0.6681
+    epoch 1 update 450: running loss 0.6654
+  epoch 1/3: train_loss=0.6642 val_loss=0.6225 val_PR-AUC=0.6341 val_ROC-AUC=0.7082 (658.5s)
+    epoch 2 update 50: running loss 0.6196
+    epoch 2 update 100: running loss 0.6134
+    epoch 2 update 150: running loss 0.6102
+    epoch 2 update 200: running loss 0.6095
+    epoch 2 update 250: running loss 0.6074
+    epoch 2 update 300: running loss 0.6085
+    epoch 2 update 350: running loss 0.6093
+    epoch 2 update 400: running loss 0.6082
+    epoch 2 update 450: running loss 0.6077
+  epoch 2/3: train_loss=0.6091 val_loss=0.6045 val_PR-AUC=0.6624 val_ROC-AUC=0.7302 (661.0s)
+    epoch 3 update 50: running loss 0.5795
+    epoch 3 update 100: running loss 0.5728
+    epoch 3 update 150: running loss 0.5755
+    epoch 3 update 200: running loss 0.5769
+    epoch 3 update 250: running loss 0.5771
+    epoch 3 update 300: running loss 0.5771
+    epoch 3 update 350: running loss 0.5741
+    epoch 3 update 400: running loss 0.5704
+    epoch 3 update 450: running loss 0.5706
+  epoch 3/3: train_loss=0.5706 val_loss=0.6059 val_PR-AUC=0.6697 val_ROC-AUC=0.7387 (661.3s)
+  best epoch 3: val PR-AUC=0.6697 | 1998.8s, 24.7 samples/s, peak VRAM=2442 MiB
+  pruned 1 file(s), freed 1.39 GB: codebert_NonML_to_ML_seed42_last.pt
+  checkpoint folder now uses 0.46 GB

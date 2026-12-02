@@ -35,6 +35,8 @@ class ClassifierTrainer:
         best_path: Path | None = None,
         last_path: Path | None = None,
         log: Callable[[str], None] = print,
+        run_signature: str | None = None,
+        accept_unsigned: bool = False,
     ) -> None:
         """Initialize the trainer.
 
@@ -46,8 +48,15 @@ class ClassifierTrainer:
             last_path: File that receives the full training state after every epoch (and every
                 ``checkpoint_every_updates`` updates inside an epoch), used to resume.
             log: Callable that receives progress lines.
+            run_signature: Opaque identity of the run (configuration hash and seed). It is stored in ``last_path``;
+                a checkpoint with another signature is ignored on resume, so a leftover checkpoint of another
+                configuration with the same file name can never be continued by mistake. None disables the check.
+            accept_unsigned: Also continue checkpoints that carry no signature (written before it existed). Only
+                safe when the caller knows those runs used the current configuration.
         """
         self._config = config
+        self._signature = run_signature
+        self._accept_unsigned = accept_unsigned
         self._device = device or torch.device("cuda" if torch.cuda.is_available() else "cpu")
         self._model = model.to(self._device)
         self._best_path = best_path
@@ -101,16 +110,20 @@ class ClassifierTrainer:
         carried_seconds = 0.0
         partial: dict | None = None
         if resume and self._last_path is not None and self._last_path.exists():
-            start_epoch, carried_seconds, partial = self._load_last(optimizer, scheduler, result)
-            result.resumed_from_epoch = start_epoch
-            if partial is not None:
-                result.resumed_from_update = partial["updates_done"]
-                self._log(
-                    f"Resumed from {self._last_path} after epoch {start_epoch} "
-                    f"and {partial['updates_done']} updates of epoch {partial['epoch']}"
-                )
+            loaded = self._load_last(optimizer, scheduler, result)
+            if loaded is None:
+                self._log(f"Ignoring {self._last_path}: it belongs to another configuration or seed; starting fresh")
             else:
-                self._log(f"Resumed from {self._last_path} after epoch {start_epoch}")
+                start_epoch, carried_seconds, partial = loaded
+                result.resumed_from_epoch = start_epoch
+                if partial is not None:
+                    result.resumed_from_update = partial["updates_done"]
+                    self._log(
+                        f"Resumed from {self._last_path} after epoch {start_epoch} "
+                        f"and {partial['updates_done']} updates of epoch {partial['epoch']}"
+                    )
+                else:
+                    self._log(f"Resumed from {self._last_path} after epoch {start_epoch}")
 
         if self._device.type == "cuda":
             torch.cuda.reset_peak_memory_stats(self._device)
@@ -119,6 +132,8 @@ class ClassifierTrainer:
         samples_seen = 0
         wall_start = time.perf_counter()
         for epoch in range(start_epoch + 1, config.epochs + 1):
+            if self._should_stop(result):  # a resumed run that had already early-stopped
+                break
             epoch_start = time.perf_counter()
             train_loader.set_epoch(epoch)
             resume_point = partial if partial is not None and partial["epoch"] == epoch else None
@@ -145,12 +160,20 @@ class ClassifierTrainer:
                 f"val_PR-AUC={pr_auc:.4f} val_ROC-AUC={roc_auc:.4f} ({record.seconds:.1f}s)"
             )
 
-            if result.best_epoch == 0 or pr_auc > result.best_val_pr_auc:
+            if result.best_epoch == 0 or pr_auc > result.best_val_pr_auc + config.early_stopping_min_delta:
                 result.best_epoch, result.best_val_pr_auc = epoch, pr_auc
                 self._save_best()
             result.epochs_run = epoch
             self._save_last(optimizer, scheduler, result, carried_seconds + time.perf_counter() - wall_start)
 
+            if epoch < config.epochs and self._should_stop(result):
+                self._log(
+                    f"  early stopping after epoch {epoch}: val PR-AUC did not improve for "
+                    f"{epoch - result.best_epoch} epochs (best epoch {result.best_epoch})"
+                )
+                break
+
+        result.stopped_early = result.epochs_run < config.epochs and self._should_stop(result)
         self._load_best()
         result.train_seconds = carried_seconds + time.perf_counter() - wall_start
         result.throughput_samples_per_second = samples_seen / train_seconds if train_seconds > 0 else 0.0
@@ -159,6 +182,11 @@ class ClassifierTrainer:
         result.best_checkpoint = str(self._best_path) if self._best_path else None
         result.last_checkpoint = str(self._last_path) if self._last_path else None
         return result
+
+    def _should_stop(self, result: TrainingResult) -> bool:
+        """Early-stopping rule: no validation PR-AUC gain for ``early_stopping_patience`` epochs."""
+        patience = self._config.early_stopping_patience
+        return patience is not None and result.best_epoch > 0 and result.epochs_run - result.best_epoch >= patience
 
     def load_best(self) -> None:
         """Load the weights saved at ``best_path`` into the model (for evaluating a finished run)."""
@@ -347,6 +375,7 @@ class ClassifierTrainer:
             "history": [record.__dict__ for record in result.history],
             "elapsed_seconds": elapsed_seconds,
             "partial": partial,
+            "signature": self._signature,
         }
         self._atomic_save(state, self._last_path)
 
@@ -355,14 +384,22 @@ class ClassifierTrainer:
         optimizer: torch.optim.Optimizer,
         scheduler: torch.optim.lr_scheduler.LRScheduler,
         result: TrainingResult,
-    ) -> tuple[int, float, dict | None]:
+    ) -> tuple[int, float, dict | None] | None:
         """Restore the state written by ``_save_last``.
 
         Returns:
-            ``(finished epochs, elapsed seconds, mid-epoch point or None)``. Checkpoints written before the
-            mid-epoch feature have no ``partial`` key and resume at the epoch boundary as before.
+            ``(finished epochs, elapsed seconds, mid-epoch point or None)``, or None when the checkpoint has another
+            run signature. Checkpoints written before the mid-epoch feature have no ``partial`` key and resume at
+            the epoch boundary as before.
         """
         state = torch.load(self._last_path, map_location=self._device, weights_only=False)
+        recorded = state.get("signature")
+        if (
+            self._signature is not None
+            and recorded != self._signature
+            and not (recorded is None and self._accept_unsigned)
+        ):
+            return None
         self._model.load_state_dict(state["model"])
         optimizer.load_state_dict(state["optimizer"])
         scheduler.load_state_dict(state["scheduler"])

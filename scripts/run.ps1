@@ -1,25 +1,34 @@
-# Evaluasi 28 run CodeBERT lama, lalu hapus best.pt dan last.pt-nya
-uv run python -m software_defects evaluate --dataset defectors --model codebert
+# 1. Taksir jam tuning (benchmark CodeBERT dan CodeT5 sudah ada). Atur --n-trials / --tune-train-samples sesuai hasilnya.
+uv run python -m software_defects tune --dataset defectors --model codebert --batch-size 4 --grad-accum 8 --gradient-checkpointing --dry-run
+# Done
 
-# Selesaikan CodeBERT. Sisa 6 run ada di Group_KFold_Non_ML (fold 2–4). Perintah kedua memastikan ML_DL fold4 seed43 tuntas. Run yang sudah selesai akan di-skip, dan kalau run itu belum selesai ia dilanjutkan dari last.pt:
-uv run python -m software_defects train --dataset defectors --scenario Group_KFold_Non_ML --model codebert --batch-size 4 --grad-accum 8 --gradient-checkpointing --resume
-uv run python -m software_defects train --dataset defectors --scenario Group_KFold_ML_DL --model codebert --batch-size 4 --grad-accum 8 --gradient-checkpointing --resume
+uv run python -m software_defects tune --dataset defectors --model codet5  --batch-size 8 --grad-accum 4 --gradient-checkpointing --dry-run
+# Done
 
-# CodeT5-small (35 run). Cek micro-batch terbesar yang muat di VRAM, kalau belum pernah dibenchmark:
-uv run python -m software_defects benchmark-model --dataset defectors --model codet5 --gradient-checkpointing
+# 2. Tuning (resumable). Flag batch/grad-accum sama dengan run train kamu sebelumnya.
+uv run python -m software_defects tune --dataset defectors --model codebert --batch-size 4 --grad-accum 8 --gradient-checkpointing --resume 
+# Done
 
-$scenarios = 'ML_to_NonML','NonML_to_ML','Repository_Level_Split','Within_Domain_ML_DL','Within_Domain_Non_ML','Group_KFold_ML_DL','Group_KFold_Non_ML'
-foreach ($s in $scenarios) {
-  uv run python -m software_defects train --dataset defectors --scenario $s --model codet5 --batch-size 8 --grad-accum 4 --gradient-checkpointing --resume
-  if ($LASTEXITCODE -ne 0) { break }
-}
+# Paused On this Command
+uv run python -m software_defects tune --dataset defectors --model codet5  --batch-size 8 --grad-accum 4 --gradient-checkpointing
 
+uv run python -m software_defects learning-curves --dataset defectors --stage tuning
+# Lihat pemenang tiap scenario: artifacts/tuning/defectors/frozen/*.json  (selection.best_trial, gain_over_default)
+
+# 3. 70 run final (latih + evaluasi test + hapus checkpoint). Ulangi sampai pending 0.
+uv run python -m software_defects finetune-all --dataset defectors --dry-run
+uv run python -m software_defects finetune-all --dataset defectors --model codebert --max-hours 10
+uv run python -m software_defects finetune-all --dataset defectors --model codet5  --max-hours 10
+
+# 4. Hasil akhir
+uv run python -m software_defects learning-curves --dataset defectors --stage final
+uv run python -m software_defects audit-protocol --dataset defectors
 uv run python -m software_defects report-results --dataset defectors
-(Get-Content artifacts\report\defectors\model_evaluation\evaluation_registry.jsonl).Count
+(Get-Content artifacts\report\defectors\model_evaluation\evaluation_registry.jsonl).Count   # target 70
 Get-ChildItem artifacts\model\defectors
 
-git add artifacts/report/defectors/model_training artifacts/report/defectors/model_evaluation
-git commit -m "feat: results 70 evaluated runs, scores and checkpoint hashes"
+git add artifacts/tuning artifacts/report/defectors/model_training artifacts/report/defectors/model_evaluation
+git commit -m "feat: tuning, frozen configs, 70 evaluated runs, protocol audit"
 
-# P6.7, sensitivitas openpilot (baseline): jalankan per scenario, untuk tfidf dan length.
+# 5. Baseline openpilot (tetap dari run.ps1 lama)
 uv run python -m software_defects run-baseline --dataset defectors --scenario Repository_Level_Split --model tfidf --exclude-repos openpilot

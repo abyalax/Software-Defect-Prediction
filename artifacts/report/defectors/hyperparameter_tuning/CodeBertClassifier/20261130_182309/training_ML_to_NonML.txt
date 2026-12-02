@@ -1,0 +1,92 @@
+
+------------------------------------------------------------------------------------------------------------------------
+CodeBertClassifier training (ML_to_NonML)
+------------------------------------------------------------------------------------------------------------------------
+Device: cuda
+Training config: {'learning_rate': 2e-05, 'weight_decay': 0.1, 'epochs': 4, 'batch_size': 4, 'gradient_accumulation_steps': 4, 'warmup_ratio': 0.1, 'max_grad_norm': 1.0, 'max_length': 512, 'length_bucketing': True, 'bucket_pool_factor': 50, 'class_weight': 'balanced', 'precision': 'auto', 'seed': 42, 'max_train_samples': 15000, 'max_val_samples': 8000, 'max_test_samples': None, 'eval_batch_size': 32, 'log_every': 50, 'checkpoint_every_updates': 200, 'early_stopping_patience': 2, 'early_stopping_min_delta': 0.0}
+Pipeline: train -> prune last.pt: True, prune best.pt: False
+
+Smoke run (row limits set): results are flagged and never reused or reported.
+Loaded train: 15,000 rows from C:\Users\abya\python\software-defect\data\processed\split\defectors\ML_to_NonML\codebert\ML_to_NonML_train.parquet
+Loaded val: 4,040 rows from C:\Users\abya\python\software-defect\data\processed\split\defectors\ML_to_NonML\codebert\ML_to_NonML_val.parquet
+
+Run codebert_ML_to_NonML_seed42: train=15,000 val=4,040 effective batch=16 precision=bf16
+    epoch 1 update 50: running loss 0.6996
+    epoch 1 update 100: running loss 0.6958
+    epoch 1 update 150: running loss 0.6960
+    epoch 1 update 200: running loss 0.6893
+    epoch 1 update 250: running loss 0.6870
+    epoch 1 update 300: running loss 0.6865
+    epoch 1 update 350: running loss 0.6867
+    epoch 1 update 400: running loss 0.6848
+    epoch 1 update 450: running loss 0.6810
+    epoch 1 update 500: running loss 0.6773
+    epoch 1 update 550: running loss 0.6758
+    epoch 1 update 600: running loss 0.6713
+    epoch 1 update 650: running loss 0.6706
+    epoch 1 update 700: running loss 0.6680
+    epoch 1 update 750: running loss 0.6674
+    epoch 1 update 800: running loss 0.6648
+    epoch 1 update 850: running loss 0.6637
+    epoch 1 update 900: running loss 0.6618
+  epoch 1/4: train_loss=0.6600 val_loss=0.6375 val_PR-AUC=0.6251 val_ROC-AUC=0.6749 (681.5s)
+    epoch 2 update 50: running loss 0.6224
+    epoch 2 update 100: running loss 0.6093
+    epoch 2 update 150: running loss 0.6055
+    epoch 2 update 200: running loss 0.6062
+    epoch 2 update 250: running loss 0.6064
+    epoch 2 update 300: running loss 0.6013
+    epoch 2 update 350: running loss 0.6024
+    epoch 2 update 400: running loss 0.6033
+    epoch 2 update 450: running loss 0.6010
+    epoch 2 update 500: running loss 0.6003
+    epoch 2 update 550: running loss 0.5994
+    epoch 2 update 600: running loss 0.5974
+    epoch 2 update 650: running loss 0.5947
+    epoch 2 update 700: running loss 0.5907
+    epoch 2 update 750: running loss 0.5889
+    epoch 2 update 800: running loss 0.5882
+    epoch 2 update 850: running loss 0.5876
+    epoch 2 update 900: running loss 0.5889
+  epoch 2/4: train_loss=0.5884 val_loss=0.6201 val_PR-AUC=0.6569 val_ROC-AUC=0.7082 (676.6s)
+    epoch 3 update 50: running loss 0.5171
+    epoch 3 update 100: running loss 0.5196
+    epoch 3 update 150: running loss 0.5116
+    epoch 3 update 200: running loss 0.5172
+    epoch 3 update 250: running loss 0.5185
+    epoch 3 update 300: running loss 0.5227
+    epoch 3 update 350: running loss 0.5265
+    epoch 3 update 400: running loss 0.5274
+    epoch 3 update 450: running loss 0.5275
+    epoch 3 update 500: running loss 0.5253
+    epoch 3 update 550: running loss 0.5248
+    epoch 3 update 600: running loss 0.5242
+    epoch 3 update 650: running loss 0.5262
+    epoch 3 update 700: running loss 0.5265
+    epoch 3 update 750: running loss 0.5249
+    epoch 3 update 800: running loss 0.5236
+    epoch 3 update 850: running loss 0.5230
+    epoch 3 update 900: running loss 0.5223
+  epoch 3/4: train_loss=0.5217 val_loss=0.6585 val_PR-AUC=0.6559 val_ROC-AUC=0.6997 (677.3s)
+    epoch 4 update 50: running loss 0.4548
+    epoch 4 update 100: running loss 0.4559
+    epoch 4 update 150: running loss 0.4535
+    epoch 4 update 200: running loss 0.4537
+    epoch 4 update 250: running loss 0.4555
+    epoch 4 update 300: running loss 0.4544
+    epoch 4 update 350: running loss 0.4531
+    epoch 4 update 400: running loss 0.4572
+    epoch 4 update 450: running loss 0.4575
+    epoch 4 update 500: running loss 0.4536
+    epoch 4 update 550: running loss 0.4530
+    epoch 4 update 600: running loss 0.4538
+    epoch 4 update 650: running loss 0.4533
+    epoch 4 update 700: running loss 0.4529
+    epoch 4 update 750: running loss 0.4508
+    epoch 4 update 800: running loss 0.4516
+    epoch 4 update 850: running loss 0.4509
+    epoch 4 update 900: running loss 0.4484
+  epoch 4/4: train_loss=0.4473 val_loss=0.6969 val_PR-AUC=0.6499 val_ROC-AUC=0.7037 (681.4s)
+  best epoch 2: val PR-AUC=0.6569 | 2725.5s, 23.0 samples/s, peak VRAM=2443 MiB
+  pruned 1 file(s), freed 1.39 GB: codebert_ML_to_NonML_seed42_last.pt
+  checkpoint folder now uses 0.46 GB

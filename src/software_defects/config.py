@@ -113,3 +113,31 @@ class DatasetConfig:
     def prediction_dir(self) -> Path:
         """Per-run validation/test scores. They outlive the deleted checkpoints, so every later analysis starts here."""
         return self.model_evaluation_dir / "scores"
+
+    @property
+    def tuning_dir(self) -> Path:
+        """Tracked directory of the hyperparameter tuning (trial registries, frozen configs, curves, audit)."""
+        return self.artifacts_dir / "tuning" / self.dataset_name
+
+    @property
+    def tuning_checkpoint_dir(self) -> Path:
+        """Scratch checkpoints of tuning trials (git-ignored, removed after each finished trial)."""
+        return self.model_dir / "tuning"
+
+    @property
+    def curves_dir(self) -> Path:
+        """Train/validation learning-curve figures and their overfit summary."""
+        return self.tuning_dir / "curves"
+
+    @property
+    def protocol_audit_path(self) -> Path:
+        """Report of the protocol audit (hyperparameters frozen before final runs and test evaluation)."""
+        return self.tuning_dir / "protocol_audit.json"
+
+    def frozen_config_path(self, model_key: str, scenario: str) -> Path:
+        """Frozen (tuned) configuration of one model on one scenario."""
+        return self.tuning_dir / "frozen" / f"{model_key}_{scenario}.json"
+
+    def trial_registry_path(self, model_key: str, scenario: str, trial_id: str) -> Path:
+        """Registry of one tuning trial. One file per trial keeps trials apart from each other and from final runs."""
+        return self.tuning_dir / "trials" / f"{model_key}_{scenario}_{trial_id}.jsonl"

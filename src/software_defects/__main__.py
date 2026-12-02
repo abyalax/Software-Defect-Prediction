@@ -3,4 +3,8 @@
 from software_defects.cli import main
 
 if __name__ == "__main__":
-    raise SystemExit(main())
+    try:
+        raise SystemExit(main())
+    except KeyboardInterrupt:
+        print("\nGracefully terminated by user (CTRL+C)")
+        raise SystemExit(130)

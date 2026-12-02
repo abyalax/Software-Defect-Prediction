@@ -41,15 +41,15 @@
 - [x] P3.8 Susun estimasi total jam untuk 70 run (35 per model) plus tuning dari hasil benchmark, lalu laporkan untuk ditinjau (`run_time_estimate.csv` dihitung otomatis oleh `benchmark-model` dari ukuran train di manifest; jalankan untuk kedua model dan jumlahkan, tuning ditambah di P4.2)
 - [x] P3.9 Checkpoint model terbaik dan fitur resume di `artifacts/model/defectors/` (`*_best.pt` dan `*_last.pt`, opsi `--resume`; folder `artifacts/model/*` di-ignore git)
 - [x] P3.10 Catat waktu latih dan resource per run (puncak VRAM, throughput) (kolom di `training_results.csv` dan `run_registry.jsonl`)
-- [ ] P3.11 Fine-tuning 7 scenario: 3 seed untuk 5 scenario non-fold, 2 seed per fold untuk Group K-Fold, dicatat di registri run (kode, seed bawaan, dan registri `run_registry.jsonl` sudah siap; run penuh menunggu GPU dan hasil P3.7/P3.8)
+- [ ] P3.11 Fine-tuning 7 scenario: 3 seed untuk 5 scenario non-fold, 2 seed per fold untuk Group K-Fold, dicatat di registri run (perintah `finetune-all` siap: 70 run, train → evaluasi test → prune, resume, melewati run yang sudah dievaluasi dengan konfigurasi beku, mengadopsi run lama berkonfigurasi sama, `--max-hours`; selesai bila `finetune-all --dry-run` menunjukkan `pending 0` untuk semua scenario; run penuh menunggu GPU dan konfigurasi beku dari P4.3)
 
 ## P4. Model Validation & Hyperparameter Tuning
 - [x] P4.1 Baseline: C dipilih lewat PR-AUC val dan threshold dari val
-- [ ] P4.2 Rancang ruang hyperparameter (learning rate, effective batch size, epoch, warmup, weight decay) sesuai budget dari benchmark
-- [ ] P4.3 Tuning terpisah per scenario dan simpan konfigurasi terbaiknya
-- [ ] P4.4 Early stopping berdasarkan PR-AUC val (val per commit) dan kurva train/val loss untuk cek overfit
-- [ ] P4.5 Pilih threshold dari val dengan metode yang sama seperti baseline
-- [ ] P4.6 Audit protokol: hyperparameter dibekukan sebelum menyentuh test
+- [x] P4.2 Rancang ruang hyperparameter (learning rate, effective batch size, epoch, warmup, weight decay) sesuai budget dari benchmark (`hyperparameter_space.py`; kandidat default + undian acak berbenih, sama untuk semua scenario; budget lewat `--n-trials`, `--tune-train-samples`, `--tune-val-samples`; `tune --dry-run` menaksir jam dari hasil `benchmark-model`; protokol di `docs/TUNING_PROTOCOL.md`)
+- [ ] P4.3 Tuning terpisah per scenario dan simpan konfigurasi terbaiknya (perintah `tune` siap; trial di `artifacts/tuning/defectors/trials/`, konfigurasi beku di `artifacts/tuning/defectors/frozen/<model>_<scenario>.json`; Group K-Fold dituning di fold 0; tuning tidak pernah membaca test; menunggu run di mesin RTX 3050)
+- [x] P4.4 Early stopping berdasarkan PR-AUC val (val per commit) dan kurva train/val loss untuk cek overfit (`early_stopping_patience` di `TrainingConfig`; perintah `learning-curves` menghasilkan PNG dan `learning_curve_summary_<stage>.csv` dengan penanda overfit; hasil menunggu run)
+- [x] P4.5 Pilih threshold dari val dengan metode yang sama seperti baseline (`ModelEvaluator` memakai `DefectEvaluator.calculate_metrics_with_val_threshold`, threshold dicatat per run di `evaluation_registry.jsonl`)
+- [x] P4.6 Audit protokol: hyperparameter dibekukan sebelum menyentuh test (perintah `audit-protocol`, laporan `artifacts/tuning/defectors/protocol_audit.json`, exit 1 bila ada pelanggaran; R10 mengungkap evaluasi test default yang terjadi sebelum tuning; jalankan setelah `finetune-all`)
 
 ## P5. Model Testing & Evaluation
 - [x] P5.1 Evaluator PR-AUC, F1, MCC, ROC-AUC beserta hasil per repo (dipakai baseline)

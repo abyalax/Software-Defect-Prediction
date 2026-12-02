@@ -1,0 +1,2 @@
+scenario,model,fold,seed,n_train,n_val,best_epoch,epochs_run,best_val_pr_auc,train_seconds,throughput_samples_per_second,peak_vram_mib,n_parameters,precision,effective_batch_size,best_checkpoint
+ML_to_NonML,codet5,0,42,15000,4040,4,5,0.6537470292493693,5100.593291199999,19.359008143941388,2184.44482421875,60755970,bf16,32,C:\Users\abya\python\software-defect\artifacts\model\defectors\tuning\codet5_ML_to_NonML_t01\codet5_ML_to_NonML_seed42_best.pt

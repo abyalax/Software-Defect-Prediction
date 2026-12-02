@@ -228,6 +228,84 @@ class ParserArgs:
         parser.add_argument("--keep-best", action="store_true", help="Keep best.pt after its evaluation.")
 
     @staticmethod
+    def _add_tuning_commands(subparsers: argparse._SubParsersAction) -> None:
+        """Commands of P3.11 and P4: tune, finetune-all, audit-protocol, learning-curves."""
+        model_choices = ["codebert", "codet5", "all"]
+        common = argparse.ArgumentParser(add_help=False)
+        common.add_argument("--project-root", type=Path, default=Path.cwd(), help="Project root containing data/.")
+        common.add_argument("--dataset", type=str, required=True, help="Dataset folder name (e.g., defectors).")
+
+        tune = subparsers.add_parser(
+            "tune",
+            parents=[common],
+            help="Tune hyperparameters per scenario on train/val only, then freeze the winner (P4.2 to P4.5).",
+        )
+        tune.add_argument("--model", type=str, default="all", choices=model_choices)
+        tune.add_argument("--scenario", type=str, default=None, choices=MANIFEST_SCENARIO_CHOICES)
+        tune.add_argument("--input-dir", type=Path, default=None)
+        tune.add_argument(
+            "--n-trials", type=int, default=5, help="Trials per scenario, default configuration included."
+        )
+        tune.add_argument("--search-seed", type=int, default=2026, help="Seed of the random draw of the candidates.")
+        tune.add_argument("--tune-seed", type=int, default=42, help="Training seed of every trial.")
+        tune.add_argument("--tune-train-samples", type=int, default=15000, help="Train subsample per trial (0 = all).")
+        tune.add_argument(
+            "--tune-val-samples", type=int, default=8000, help="Validation subsample per trial (0 = all)."
+        )
+        tune.add_argument("--force", action="store_true", help="Tune again although a frozen configuration exists.")
+        tune.add_argument("--keep-trial-checkpoints", action="store_true")
+        tune.add_argument("--dry-run", action="store_true", help="Print the trials and the hour estimate only.")
+        # The default configuration (trial t00) and the settings shared by every trial. Use the same micro-batch size,
+        # precision and gradient checkpointing as in earlier ``train`` runs.
+        tune.add_argument("--batch-size", type=int, default=8, help="Samples per micro-batch (hardware-driven).")
+        tune.add_argument("--grad-accum", type=int, default=4, help="Accumulation steps of the default configuration.")
+        tune.add_argument("--learning-rate", type=float, default=2e-5, help="Default learning rate (trial t00).")
+        tune.add_argument("--weight-decay", type=float, default=0.01)
+        tune.add_argument("--warmup-ratio", type=float, default=0.1)
+        tune.add_argument("--epochs", type=int, default=3, help="Default (maximum) number of epochs.")
+        tune.add_argument("--patience", type=int, default=2, help="Early-stopping patience on validation PR-AUC.")
+        tune.add_argument("--max-length", type=int, default=512)
+        tune.add_argument("--precision", type=str, default="auto", choices=["auto", "bf16", "fp16", "fp32"])
+        tune.add_argument("--class-weight", type=str, default="balanced", choices=["none", "balanced"])
+        tune.add_argument("--gradient-checkpointing", action="store_true", help="Needed for 6 GB GPUs.")
+        tune.add_argument("--no-length-bucketing", action="store_true")
+        tune.add_argument("--checkpoint-every", type=int, default=200, help="Mid-epoch checkpoint cadence (0 = off).")
+
+        finetune = subparsers.add_parser(
+            "finetune-all",
+            parents=[common],
+            help="Run the 70 final runs with the frozen configurations: train, evaluate, prune; resumable (P3.11).",
+        )
+        finetune.add_argument("--model", type=str, default="all", choices=model_choices)
+        finetune.add_argument("--scenario", type=str, default=None, choices=MANIFEST_SCENARIO_CHOICES)
+        finetune.add_argument("--fold", type=int, default=None, choices=range(5))
+        finetune.add_argument("--seeds", type=str, default=None, help="Override the protocol seeds, e.g. '42,43'.")
+        finetune.add_argument("--input-dir", type=Path, default=None)
+        finetune.add_argument("--checkpoint-dir", type=Path, default=None)
+        finetune.add_argument(
+            "--max-hours", type=float, default=None, help="Do not start a group that would pass this."
+        )
+        finetune.add_argument(
+            "--keep-last", action="store_true", help="Keep *_last.pt of finished runs (about 1.5 GB)."
+        )
+        finetune.add_argument("--dry-run", action="store_true", help="Print the progress table only.")
+
+        subparsers.add_parser(
+            "audit-protocol",
+            parents=[common],
+            help="Check that hyperparameters were frozen before the final results (P4.6); exit 1 on a violation.",
+        )
+
+        curves = subparsers.add_parser(
+            "learning-curves",
+            parents=[common],
+            help="Plot train/val loss and val PR-AUC per run and flag overfitting (P4.4).",
+        )
+        curves.add_argument("--stage", type=str, default="final", choices=["final", "tuning"])
+        curves.add_argument("--model", type=str, default="all", choices=model_choices)
+        curves.add_argument("--scenario", type=str, default=None, choices=MANIFEST_SCENARIO_CHOICES)
+
+    @staticmethod
     def build_parser() -> argparse.ArgumentParser:
         """Build the command-line argument parser."""
         parser = argparse.ArgumentParser(
@@ -386,6 +464,8 @@ class ParserArgs:
         results_parser.add_argument(
             "--no-baselines", action="store_true", help="Leave the TF-IDF and length baselines out of the table."
         )
+
+        ParserArgs._add_tuning_commands(subparsers)
 
         benchmark_parser = subparsers.add_parser(
             "benchmark-model",

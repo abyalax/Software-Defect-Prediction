@@ -68,6 +68,10 @@ class CommandCLI:
             "evaluate": lambda: RunnerCLI.run_evaluate(project_root, arguments),
             "report-results": lambda: RunnerCLI.run_report_results(project_root, arguments),
             "benchmark-model": lambda: RunnerCLI.run_benchmark_model(project_root, arguments),
+            "tune": lambda: RunnerCLI.run_tune(project_root, arguments),
+            "finetune-all": lambda: RunnerCLI.run_finetune_all(project_root, arguments),
+            "audit-protocol": lambda: RunnerCLI.run_audit_protocol(project_root, arguments),
+            "learning-curves": lambda: RunnerCLI.run_learning_curves(project_root, arguments),
         }
 
         try:
@@ -78,6 +82,9 @@ class CommandCLI:
 
             return handler()
 
+        except KeyboardInterrupt:
+            print("\nGracefully terminated by user (CTRL+C)")
+            return 130
         except (OSError, ValueError) as error:
             parser.error(str(error))
 

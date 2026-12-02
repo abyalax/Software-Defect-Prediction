@@ -57,6 +57,10 @@ class TrainingConfig:
     # Also write ``last.pt`` every N optimizer updates inside an epoch (0 = only at the end of each epoch).
     # Every write is a full model + optimizer snapshot, so keep it in the hundreds to spare the disk.
     checkpoint_every_updates: int = 200
+    # Stop when validation PR-AUC has not improved for this many epochs (None = always run ``epochs``)
+    early_stopping_patience: int | None = None
+    # Minimum PR-AUC gain that counts as an improvement for early stopping and best-epoch selection
+    early_stopping_min_delta: float = 0.0
 
     def __post_init__(self) -> None:
         """Reject values that would silently break the loop."""
@@ -68,6 +72,10 @@ class TrainingConfig:
             raise ValueError("batch_size, gradient_accumulation_steps and epochs must be at least 1")
         if self.checkpoint_every_updates < 0:
             raise ValueError("checkpoint_every_updates must be 0 (off) or a positive number of optimizer updates")
+        if self.early_stopping_patience is not None and self.early_stopping_patience < 1:
+            raise ValueError("early_stopping_patience must be at least 1 (or None to disable it)")
+        if self.early_stopping_min_delta < 0:
+            raise ValueError("early_stopping_min_delta must not be negative")
 
     @property
     def effective_batch_size(self) -> int:
@@ -107,3 +115,5 @@ class TrainingResult:
     resumed_from_update: int | None = None
     best_checkpoint: str | None = None
     last_checkpoint: str | None = None
+    # True when early stopping ended the run before ``epochs`` epochs
+    stopped_early: bool = False

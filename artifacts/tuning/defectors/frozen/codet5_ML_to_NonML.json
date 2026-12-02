@@ -1,0 +1,150 @@
+{
+  "model": "codet5",
+  "scenario": "ML_to_NonML",
+  "frozen_at": "2026-12-02T10:44:35",
+  "git_commit": "a4bc963a3d344ed4f3d0090fc533f5fd6a5f7ec6",
+  "hyperparameters": {
+    "learning_rate": 0.0002,
+    "effective_batch_size": 32,
+    "epochs": 5,
+    "warmup_ratio": 0.06,
+    "weight_decay": 0.1
+  },
+  "training_config": {
+    "learning_rate": 0.0002,
+    "weight_decay": 0.1,
+    "epochs": 5,
+    "batch_size": 8,
+    "gradient_accumulation_steps": 4,
+    "warmup_ratio": 0.06,
+    "max_grad_norm": 1.0,
+    "max_length": 512,
+    "length_bucketing": true,
+    "bucket_pool_factor": 50,
+    "class_weight": "balanced",
+    "precision": "auto",
+    "eval_batch_size": 32,
+    "log_every": 50,
+    "checkpoint_every_updates": 200,
+    "early_stopping_patience": 2,
+    "early_stopping_min_delta": 0.0
+  },
+  "classifier_config": {
+    "pretrained_name": "Salesforce/codet5-small",
+    "head_dropout": 0.1,
+    "num_labels": 2,
+    "gradient_checkpointing": true
+  },
+  "config_hash": "bbfa8b36dc16dfaf",
+  "selection": {
+    "metric": "val_pr_auc",
+    "best_trial": "t01",
+    "best_val_pr_auc": 0.6537470292493693,
+    "default_val_pr_auc": 0.6087882616856289,
+    "gain_over_default": 0.0449587675637404,
+    "n_trials": 5,
+    "search_seed": 2026,
+    "tune_seed": 42,
+    "tune_fold": null,
+    "tune_train_samples": 15000,
+    "tune_val_samples": 8000,
+    "best_trial_overfit": {
+      "status": "overfit",
+      "epochs": 5,
+      "best_epoch": 4,
+      "min_val_loss_epoch": 4,
+      "val_loss_rise": 0.04925175397702963,
+      "final_train_loss": 0.4782065774828196,
+      "final_val_loss": 0.6862833447975687,
+      "gap_at_best_epoch": 0.08540018106022285
+    }
+  },
+  "trials": [
+    {
+      "trial_id": "t00",
+      "hyperparameters": {
+        "learning_rate": 2e-05,
+        "effective_batch_size": 32,
+        "epochs": 3,
+        "warmup_ratio": 0.1,
+        "weight_decay": 0.01
+      },
+      "config_hash": "1e71286374643549",
+      "best_val_pr_auc": 0.6087882616856289,
+      "best_epoch": 2,
+      "epochs_run": 3,
+      "stopped_early": false,
+      "train_seconds": 3154.659509200006,
+      "timestamp": "2026-12-02T05:53:17"
+    },
+    {
+      "trial_id": "t01",
+      "hyperparameters": {
+        "learning_rate": 0.0002,
+        "effective_batch_size": 32,
+        "epochs": 5,
+        "warmup_ratio": 0.06,
+        "weight_decay": 0.1
+      },
+      "config_hash": "bbfa8b36dc16dfaf",
+      "best_val_pr_auc": 0.6537470292493693,
+      "best_epoch": 4,
+      "epochs_run": 5,
+      "stopped_early": false,
+      "train_seconds": 5100.593291199999,
+      "timestamp": "2026-12-02T07:18:27"
+    },
+    {
+      "trial_id": "t02",
+      "hyperparameters": {
+        "learning_rate": 3e-05,
+        "effective_batch_size": 64,
+        "epochs": 4,
+        "warmup_ratio": 0.2,
+        "weight_decay": 0.1
+      },
+      "config_hash": "7e5c6b315aabc722",
+      "best_val_pr_auc": 0.6152272568846509,
+      "best_epoch": 3,
+      "epochs_run": 4,
+      "stopped_early": false,
+      "train_seconds": 4102.588681199995,
+      "timestamp": "2026-12-02T08:26:52"
+    },
+    {
+      "trial_id": "t03",
+      "hyperparameters": {
+        "learning_rate": 0.0002,
+        "effective_batch_size": 32,
+        "epochs": 5,
+        "warmup_ratio": 0.06,
+        "weight_decay": 0.01
+      },
+      "config_hash": "3742b0352afdf5a7",
+      "best_val_pr_auc": 0.6407978587904024,
+      "best_epoch": 4,
+      "epochs_run": 5,
+      "stopped_early": false,
+      "train_seconds": 5153.513529499993,
+      "timestamp": "2026-12-02T09:52:51"
+    },
+    {
+      "trial_id": "t04",
+      "hyperparameters": {
+        "learning_rate": 5e-05,
+        "effective_batch_size": 16,
+        "epochs": 3,
+        "warmup_ratio": 0.2,
+        "weight_decay": 0.0
+      },
+      "config_hash": "d76473397e65c90a",
+      "best_val_pr_auc": 0.6264081940715162,
+      "best_epoch": 3,
+      "epochs_run": 3,
+      "stopped_early": false,
+      "train_seconds": 3098.6946078000037,
+      "timestamp": "2026-12-02T10:44:34"
+    }
+  ],
+  "test_data_touched": false
+}

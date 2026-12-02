@@ -250,6 +250,8 @@ class RunnerCLI:
             prune_last=not arguments.keep_last,
             prune_best=not arguments.keep_best,
             rerun=arguments.rerun,
+            # last.pt files from before checkpoints carried a signature are earlier `train` runs: keep resuming
+            accept_unsigned_resume=True,
         )
         experiment.run(
             scenario=SplitScenario(arguments.scenario),
@@ -358,6 +360,136 @@ class RunnerCLI:
         )
         batch_sizes = [int(size) for size in arguments.batch_sizes.split(",")]
         benchmark.run(batch_sizes, arguments.seq_len, arguments.steps, arguments.epochs)
+        return 0
+
+    @staticmethod
+    def _models_from(value: str) -> list[str]:
+        """Expand ``all`` into both models."""
+        return ["codebert", "codet5"] if value == "all" else [value]
+
+    @staticmethod
+    def run_tune(project_root: Path, arguments: argparse.Namespace) -> int:
+        """Tune the hyperparameters of one or both models per scenario and freeze the winners."""
+        from software_defects.config import DatasetConfig
+        from software_defects.data.defectors.split_generator import SplitScenario
+        from software_defects.models.experiments.training_experiment import TRAINABLE_MODELS
+        from software_defects.models.finetune_campaign import MAIN_SCENARIOS
+        from software_defects.models.hyperparameter_tuning import HyperparameterTuner
+        from software_defects.models.training.classifier_config import ClassifierConfig, TrainingConfig
+
+        dataset_config = DatasetConfig(
+            project_root=project_root, dataset_name=arguments.dataset, tokenizer_max_length=arguments.max_length
+        )
+        base_training = TrainingConfig(
+            learning_rate=arguments.learning_rate,
+            weight_decay=arguments.weight_decay,
+            epochs=arguments.epochs,
+            batch_size=arguments.batch_size,
+            gradient_accumulation_steps=arguments.grad_accum,
+            warmup_ratio=arguments.warmup_ratio,
+            max_length=arguments.max_length,
+            length_bucketing=not arguments.no_length_bucketing,
+            class_weight=arguments.class_weight,
+            precision=arguments.precision,
+            checkpoint_every_updates=arguments.checkpoint_every,
+            early_stopping_patience=arguments.patience,
+        )
+        scenarios = [SplitScenario(arguments.scenario)] if arguments.scenario else MAIN_SCENARIOS
+        for model in RunnerCLI._models_from(arguments.model):
+            tuner = HyperparameterTuner(
+                dataset_config,
+                model,
+                arguments.input_dir or dataset_config.processed_dir,
+                base_training=base_training,
+                classifier_config=ClassifierConfig(
+                    pretrained_name=TRAINABLE_MODELS[model][1],
+                    gradient_checkpointing=arguments.gradient_checkpointing,
+                    cache_dir=str(dataset_config.model_cache_dir),
+                ),
+                n_trials=arguments.n_trials,
+                search_seed=arguments.search_seed,
+                tune_seed=arguments.tune_seed,
+                tune_train_samples=arguments.tune_train_samples or None,
+                tune_val_samples=arguments.tune_val_samples or None,
+                keep_trial_checkpoints=arguments.keep_trial_checkpoints,
+            )
+            if arguments.dry_run:
+                plan = tuner.plan(scenarios)
+                print(plan.to_string(index=False))
+                hours = plan["hours_max"].sum() if plan["hours_max"].notna().any() else None
+                bound = "n/a (run benchmark-model first)" if hours is None else f"{hours:.1f} h"
+                print(f"\n{model}: {len(plan)} trials, upper bound {bound}")
+                continue
+            for scenario in scenarios:
+                tuner.run(scenario, force=arguments.force)
+        return 0
+
+    @staticmethod
+    def run_finetune_all(project_root: Path, arguments: argparse.Namespace) -> int:
+        """Run (or resume) the final fine-tuning campaign, or print its progress with ``--dry-run``."""
+        from software_defects.config import DatasetConfig
+        from software_defects.data.defectors.split_generator import SplitScenario
+        from software_defects.models.finetune_campaign import FineTuningCampaign
+
+        dataset_config = DatasetConfig(project_root=project_root, dataset_name=arguments.dataset)
+        campaign = FineTuningCampaign(
+            dataset_config,
+            arguments.input_dir or dataset_config.processed_dir,
+            models=RunnerCLI._models_from(arguments.model),
+            scenarios=[SplitScenario(arguments.scenario)] if arguments.scenario else None,
+            fold=arguments.fold,
+            seeds=[int(seed) for seed in arguments.seeds.split(",")] if arguments.seeds else None,
+            checkpoint_dir=arguments.checkpoint_dir,
+            keep_last=arguments.keep_last,
+        )
+        if not arguments.dry_run:
+            campaign.run(max_hours=arguments.max_hours)
+        status = campaign.status()
+        print(status.to_string(index=False))
+        print(f"\npending runs: {int(status['pending'].sum())} of {int(status['planned'].sum())}")
+        return 0
+
+    @staticmethod
+    def run_audit_protocol(project_root: Path, arguments: argparse.Namespace) -> int:
+        """Audit the tuning protocol; returns 1 when a rule is violated."""
+        from software_defects.config import DatasetConfig
+        from software_defects.models.protocol_audit import OK, VIOLATION, ProtocolAudit
+
+        dataset_config = DatasetConfig(project_root=project_root, dataset_name=arguments.dataset)
+        audit = ProtocolAudit(dataset_config)
+        findings = audit.run()
+        report = audit.save(findings)
+        for finding in findings:
+            if finding.severity != OK:
+                print(f"[{finding.severity.upper()}] {finding.rule} {finding.subject}: {finding.message}")
+        print(
+            f"{sum(f.severity == OK for f in findings)} ok, {report['n_warnings']} warnings, "
+            f"{report['n_violations']} violations -> {dataset_config.protocol_audit_path}"
+        )
+        return 1 if any(f.severity == VIOLATION for f in findings) else 0
+
+    @staticmethod
+    def run_learning_curves(project_root: Path, arguments: argparse.Namespace) -> int:
+        """Plot learning curves of one stage and print the runs flagged as overfitting."""
+        from software_defects.config import DatasetConfig
+        from software_defects.reporting.learning_curves import write_learning_curves
+
+        dataset_config = DatasetConfig(project_root=project_root, dataset_name=arguments.dataset)
+        summary = write_learning_curves(
+            dataset_config,
+            arguments.stage,
+            models=RunnerCLI._models_from(arguments.model) if arguments.model != "all" else None,
+            scenarios=[arguments.scenario] if arguments.scenario else None,
+        )
+        if summary.empty:
+            print(f"No {arguments.stage} runs found in the registry.")
+            return 0
+        print(summary["status"].value_counts().to_string())
+        flagged = summary[summary["status"] == "overfit"]
+        if len(flagged):
+            print("\nOverfit (validation loss rises while train loss falls):")
+            print(flagged[["model", "scenario", "run", "best_epoch", "val_loss_rise"]].to_string(index=False))
+        print(f"\nFigures and summary in {dataset_config.curves_dir}")
         return 0
 
     @staticmethod

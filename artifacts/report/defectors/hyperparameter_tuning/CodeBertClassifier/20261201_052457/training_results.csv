@@ -1,0 +1,2 @@
+scenario,model,fold,seed,n_train,n_val,best_epoch,epochs_run,best_val_pr_auc,train_seconds,throughput_samples_per_second,peak_vram_mib,n_parameters,precision,effective_batch_size,best_checkpoint
+Within_Domain_ML_DL,codebert,0,42,15000,3107,2,4,0.6337600278512069,2724.3887566999983,22.855958806156167,2439.85693359375,124647170,bf16,16,C:\Users\abya\python\software-defect\artifacts\model\defectors\tuning\codebert_Within_Domain_ML_DL_t03\codebert_Within_Domain_ML_DL_seed42_best.pt

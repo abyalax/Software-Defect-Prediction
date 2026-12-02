@@ -783,3 +783,46 @@ uv run python -m software_defects benchmark-model --dataset defectors --model co
 Runs full-length (512 token) training and inference steps for ascending batch sizes until the first out-of-memory,
 reports throughput and peak VRAM, and projects the hours of all 35 runs of the model from the train sizes in the split
 manifests (`run_time_estimate.csv`). Numbers measured on a CPU are not RTX 3050 numbers; run it on the GPU machine.
+
+## Tuning and Final Fine-tuning Commands (P3.11 and P4)
+
+Protocol and rationale: `docs/TUNING_PROTOCOL.md`. Order: `tune` -> `finetune-all` -> `audit-protocol`. For `tune` use the
+same `--batch-size`, `--grad-accum` (their product is the default effective batch size), `--precision` and
+`--gradient-checkpointing` as in earlier `train` runs.
+
+### 6. Tune hyperparameters per scenario and freeze the winner
+
+```Shell
+# Estimate the hours first (reads the newest benchmark-model result of the model)
+uv run python -m software_defects tune --dataset defectors --model codebert --batch-size 4 --grad-accum 8 --gradient-checkpointing --dry-run
+
+# One scenario (resumable: finished trials are skipped)
+uv run python -m software_defects tune --dataset defectors --model codebert --scenario Within_Domain_ML_DL --batch-size 4 --grad-accum 8 --gradient-checkpointing
+```
+
+Options: `--n-trials 5`, `--tune-train-samples 15000`, `--tune-val-samples 8000` (0 = all), `--search-seed 2026`,
+`--tune-seed 42`, `--patience 2`, `--force` (refused once runs were trained after the freeze), `--keep-trial-checkpoints`.
+Trials never read the test split.
+
+Outputs (tracked in git): `artifacts/tuning/defectors/trials/<model>_<scenario>_<trial>.jsonl` (one file per trial) and
+`artifacts/tuning/defectors/frozen/<model>_<scenario>.json` (the winner, all trials, hash, commit, freeze time).
+
+### 7. Run the 70 final fine-tuning runs
+
+```Shell
+uv run python -m software_defects finetune-all --dataset defectors --dry-run      # progress table only
+uv run python -m software_defects finetune-all --dataset defectors --model codebert --max-hours 10
+```
+
+Every run is trained with the frozen configuration, evaluated on test (threshold from validation) and pruned, exactly like
+`train`. Runs already evaluated with the frozen configuration are skipped (older default-configuration runs are adopted when
+the default won the tuning), interrupted runs resume, and a (model, scenario) without a frozen configuration is refused.
+Options: `--scenario`, `--fold`, `--seeds`, `--max-hours`, `--keep-last`, `--checkpoint-dir`.
+
+### 8. Learning curves and the protocol audit
+
+```Shell
+uv run python -m software_defects learning-curves --dataset defectors --stage tuning
+uv run python -m software_defects learning-curves --dataset defectors --stage final
+uv run python -m software_defects audit-protocol --dataset defectors                  # exit code 1 on a violation
+```

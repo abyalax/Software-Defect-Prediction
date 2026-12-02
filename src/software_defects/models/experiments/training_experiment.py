@@ -29,6 +29,7 @@ from software_defects.models.evaluation.run_registry import (
     read_registry,
     run_name,
 )
+from software_defects.models.hyperparameter_space import training_config_hash
 from software_defects.models.training.classifier_config import ClassifierConfig, TrainingConfig
 from software_defects.models.training.classifier_trainer import ClassifierTrainer
 from software_defects.models.training.length_bucket_loader import LengthBucketLoader
@@ -117,6 +118,8 @@ class TrainingExperiment:
         rerun: bool = False,
         evaluation_registry_path: Path | None = None,
         prediction_dir: Path | None = None,
+        accept_unsigned_resume: bool = False,
+        report_pipeline: str = "model_training",
     ) -> None:
         """Initialize the experiment.
 
@@ -136,6 +139,9 @@ class TrainingExperiment:
             rerun: Train runs again even when they are already finished.
             evaluation_registry_path: Evaluation registry file (default: ``config.evaluation_registry_path``).
             prediction_dir: Directory of the per-run score files (default: ``config.prediction_dir``).
+            accept_unsigned_resume: Continue ``last.pt`` files written before checkpoints carried a run signature
+                (safe only when those runs used this configuration, e.g. the default configuration won the tuning).
+            report_pipeline: Report folder below ``artifacts/report/<dataset>`` (tuning trials use their own).
 
         Raises:
             ValueError: If ``model_key`` is not trainable.
@@ -160,11 +166,12 @@ class TrainingExperiment:
         self._prune_last = prune_last
         self._prune_best = prune_best and evaluate
         self._rerun = rerun
+        self._accept_unsigned_resume = accept_unsigned_resume
         self._model_evaluator = ModelEvaluator(config, evaluation_registry_path, prediction_dir)
         self._reporter = ReportWritter(
             config=config,
             domain_data="defectors",
-            pipeline="model_training",
+            pipeline=report_pipeline,
             class_name=REPORT_CLASS_NAMES[model_key],
         )
 
@@ -382,6 +389,8 @@ class TrainingExperiment:
             best_path=best_path,
             last_path=self._checkpoint_dir / f"{name}_last.pt",
             log=self._reporter.display_text,
+            run_signature=f"{training_config_hash(config, self._classifier_config)}:{seed}",
+            accept_unsigned=self._accept_unsigned_resume,
         )
         self._reporter.display_text(
             f"Run {name}: train={len(train.ids):,} val={len(val.ids):,} "
