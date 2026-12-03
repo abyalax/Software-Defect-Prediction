@@ -152,6 +152,20 @@ class ReportWritter:
         """Display a plain line of text."""
         self._reporter.display_text(text)
 
+    def display_json(self, data: dict | object, label: str = "") -> None:
+        """Display data as pretty-formatted JSON.
+
+        Args:
+            data: Dictionary or object to display as JSON
+            label: Optional label to display before the JSON
+        """
+        import json
+
+        if label:
+            self._reporter.display_text(f"{label}:")
+        json_str = json.dumps(data, indent=2, default=str)
+        self._reporter.display_text(json_str)
+
     def display_table(self, table: pd.DataFrame) -> None:
         """Display a data frame as an aligned text table."""
         self._reporter.display_table(table)

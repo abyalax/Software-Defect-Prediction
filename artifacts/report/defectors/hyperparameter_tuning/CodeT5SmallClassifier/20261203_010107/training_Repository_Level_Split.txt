@@ -1,0 +1,66 @@
+
+------------------------------------------------------------------------------------------------------------------------
+CodeT5SmallClassifier training (Repository_Level_Split)
+------------------------------------------------------------------------------------------------------------------------
+Device: cuda
+Training config: {'learning_rate': 0.0002, 'weight_decay': 0.01, 'epochs': 5, 'batch_size': 8, 'gradient_accumulation_steps': 4, 'warmup_ratio': 0.06, 'max_grad_norm': 1.0, 'max_length': 512, 'length_bucketing': True, 'bucket_pool_factor': 50, 'class_weight': 'balanced', 'precision': 'auto', 'seed': 42, 'max_train_samples': 15000, 'max_val_samples': 8000, 'max_test_samples': None, 'eval_batch_size': 32, 'log_every': 50, 'checkpoint_every_updates': 200, 'early_stopping_patience': 2, 'early_stopping_min_delta': 0.0}
+Pipeline: train -> prune last.pt: True, prune best.pt: False
+
+Smoke run (row limits set): results are flagged and never reused or reported.
+Loaded train: 15,000 rows from C:\Users\abya\python\software-defect\data\processed\split\defectors\Repository_Level_Split\codet5\Repository_Level_Split_train.parquet
+Loaded val: 8,000 rows from C:\Users\abya\python\software-defect\data\processed\split\defectors\Repository_Level_Split\codet5\Repository_Level_Split_val.parquet
+
+Run codet5_Repository_Level_Split_seed42: train=15,000 val=8,000 effective batch=32 precision=bf16
+    epoch 1 update 50: running loss 0.7291
+    epoch 1 update 100: running loss 0.7319
+    epoch 1 update 150: running loss 0.7235
+    epoch 1 update 200: running loss 0.7143
+    epoch 1 update 250: running loss 0.7110
+    epoch 1 update 300: running loss 0.7043
+    epoch 1 update 350: running loss 0.7010
+    epoch 1 update 400: running loss 0.6970
+    epoch 1 update 450: running loss 0.6936
+  epoch 1/5: train_loss=0.6910 val_loss=0.6141 val_PR-AUC=0.6329 val_ROC-AUC=0.7168 (939.3s)
+    epoch 2 update 50: running loss 0.6407
+    epoch 2 update 100: running loss 0.6422
+    epoch 2 update 150: running loss 0.6418
+    epoch 2 update 200: running loss 0.6389
+    epoch 2 update 250: running loss 0.6403
+    epoch 2 update 300: running loss 0.6345
+    epoch 2 update 350: running loss 0.6315
+    epoch 2 update 400: running loss 0.6293
+    epoch 2 update 450: running loss 0.6296
+  epoch 2/5: train_loss=0.6292 val_loss=0.6118 val_PR-AUC=0.6244 val_ROC-AUC=0.7176 (939.1s)
+    epoch 3 update 50: running loss 0.5970
+    epoch 3 update 100: running loss 0.6009
+    epoch 3 update 150: running loss 0.6018
+    epoch 3 update 200: running loss 0.5981
+    epoch 3 update 250: running loss 0.5977
+    epoch 3 update 300: running loss 0.5958
+    epoch 3 update 350: running loss 0.5966
+    epoch 3 update 400: running loss 0.5951
+    epoch 3 update 450: running loss 0.5917
+  epoch 3/5: train_loss=0.5907 val_loss=0.5944 val_PR-AUC=0.6552 val_ROC-AUC=0.7407 (939.0s)
+    epoch 4 update 50: running loss 0.5162
+    epoch 4 update 100: running loss 0.5173
+    epoch 4 update 150: running loss 0.5205
+    epoch 4 update 200: running loss 0.5304
+    epoch 4 update 250: running loss 0.5339
+    epoch 4 update 300: running loss 0.5362
+    epoch 4 update 350: running loss 0.5356
+    epoch 4 update 400: running loss 0.5320
+    epoch 4 update 450: running loss 0.5300
+  epoch 4/5: train_loss=0.5304 val_loss=0.6154 val_PR-AUC=0.6351 val_ROC-AUC=0.7290 (939.2s)
+    epoch 5 update 50: running loss 0.4580
+    epoch 5 update 100: running loss 0.4508
+    epoch 5 update 150: running loss 0.4520
+    epoch 5 update 200: running loss 0.4564
+    epoch 5 update 250: running loss 0.4551
+    epoch 5 update 300: running loss 0.4501
+    epoch 5 update 350: running loss 0.4511
+    epoch 5 update 400: running loss 0.4530
+    epoch 5 update 450: running loss 0.4504
+  epoch 5/5: train_loss=0.4495 val_loss=0.6957 val_PR-AUC=0.6196 val_ROC-AUC=0.7135 (938.6s)
+  best epoch 3: val PR-AUC=0.6552 | 4703.3s, 21.8 samples/s, peak VRAM=2184 MiB
+  pruned 1 file(s), freed 0.68 GB: codet5_Repository_Level_Split_seed42_last.pt
+  checkpoint folder now uses 0.23 GB

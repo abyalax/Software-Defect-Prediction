@@ -1,0 +1,36 @@
+
+------------------------------------------------------------------------------------------------------------------------
+CodeT5SmallClassifier training (NonML_to_ML)
+------------------------------------------------------------------------------------------------------------------------
+Device: cuda
+Training config: {'learning_rate': 3e-05, 'weight_decay': 0.1, 'epochs': 4, 'batch_size': 8, 'gradient_accumulation_steps': 8, 'warmup_ratio': 0.2, 'max_grad_norm': 1.0, 'max_length': 512, 'length_bucketing': True, 'bucket_pool_factor': 50, 'class_weight': 'balanced', 'precision': 'auto', 'seed': 42, 'max_train_samples': 15000, 'max_val_samples': 8000, 'max_test_samples': None, 'eval_batch_size': 32, 'log_every': 50, 'checkpoint_every_updates': 200, 'early_stopping_patience': 2, 'early_stopping_min_delta': 0.0}
+Pipeline: train -> prune last.pt: True, prune best.pt: False
+
+Smoke run (row limits set): results are flagged and never reused or reported.
+Loaded train: 15,000 rows from C:\Users\abya\python\software-defect\data\processed\split\defectors\NonML_to_ML\codet5\NonML_to_ML_train.parquet
+Loaded val: 8,000 rows from C:\Users\abya\python\software-defect\data\processed\split\defectors\NonML_to_ML\codet5\NonML_to_ML_val.parquet
+
+Run codet5_NonML_to_ML_seed42: train=15,000 val=8,000 effective batch=64 precision=bf16
+    epoch 1 update 50: running loss 0.7339
+    epoch 1 update 100: running loss 0.7186
+    epoch 1 update 150: running loss 0.7153
+    epoch 1 update 200: running loss 0.7102
+  epoch 1/4: train_loss=0.7050 val_loss=0.6507 val_PR-AUC=0.6070 val_ROC-AUC=0.6745 (911.7s)
+    epoch 2 update 50: running loss 0.6746
+    epoch 2 update 100: running loss 0.6743
+    epoch 2 update 150: running loss 0.6697
+    epoch 2 update 200: running loss 0.6652
+  epoch 2/4: train_loss=0.6639 val_loss=0.6323 val_PR-AUC=0.6226 val_ROC-AUC=0.6934 (911.6s)
+    epoch 3 update 50: running loss 0.6427
+    epoch 3 update 100: running loss 0.6462
+    epoch 3 update 150: running loss 0.6437
+    epoch 3 update 200: running loss 0.6453
+  epoch 3/4: train_loss=0.6422 val_loss=0.6413 val_PR-AUC=0.6298 val_ROC-AUC=0.6999 (911.5s)
+    epoch 4 update 50: running loss 0.6365
+    epoch 4 update 100: running loss 0.6336
+    epoch 4 update 150: running loss 0.6321
+    epoch 4 update 200: running loss 0.6298
+  epoch 4/4: train_loss=0.6296 val_loss=0.6173 val_PR-AUC=0.6421 val_ROC-AUC=0.7135 (914.7s)
+  best epoch 4: val PR-AUC=0.6421 | 3657.2s, 22.2 samples/s, peak VRAM=2185 MiB
+  pruned 1 file(s), freed 0.68 GB: codet5_NonML_to_ML_seed42_last.pt
+  checkpoint folder now uses 0.23 GB

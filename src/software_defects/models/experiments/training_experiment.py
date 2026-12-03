@@ -239,7 +239,7 @@ class TrainingExperiment:
         self._reporter.display_section(title)
         device = "cuda" if torch.cuda.is_available() else "cpu"
         self._reporter.display_text(f"Device: {device}")
-        self._reporter.display_text(f"Training config: {asdict(self._training_config)}")
+        self._reporter.display_json(asdict(self._training_config), "Training config")
         self._reporter.display_text(
             f"Pipeline: {'train -> ' if train_missing else ''}{'evaluate on test -> ' if self._evaluate else ''}"
             f"prune last.pt: {self._prune_last}, prune best.pt: {self._prune_best}"

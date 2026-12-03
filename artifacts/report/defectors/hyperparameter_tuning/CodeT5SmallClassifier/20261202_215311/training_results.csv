@@ -1,0 +1,2 @@
+scenario,model,fold,seed,n_train,n_val,best_epoch,epochs_run,best_val_pr_auc,train_seconds,throughput_samples_per_second,peak_vram_mib,n_parameters,precision,effective_batch_size,best_checkpoint
+Repository_Level_Split,codet5,0,42,15000,8000,3,3,0.627425420856172,2824.8486307999992,21.767570938718475,2184.1162109375,60755970,bf16,32,C:\Users\abya\python\software-defect\artifacts\model\defectors\tuning\codet5_Repository_Level_Split_t00\codet5_Repository_Level_Split_seed42_best.pt

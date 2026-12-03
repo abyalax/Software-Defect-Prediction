@@ -1,0 +1,2 @@
+scenario,model,fold,seed,n_train,n_val,best_epoch,epochs_run,best_val_pr_auc,train_seconds,throughput_samples_per_second,peak_vram_mib,n_parameters,precision,effective_batch_size,best_checkpoint
+Within_Domain_Non_ML,codet5,0,42,15000,8000,1,3,0.6869050903595849,2803.6854870000025,21.859663778149457,2185.8076171875,60755970,bf16,32,C:\Users\abya\python\software-defect\artifacts\model\defectors\tuning\codet5_Within_Domain_Non_ML_t01\codet5_Within_Domain_Non_ML_seed42_best.pt

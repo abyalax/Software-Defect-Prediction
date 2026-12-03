@@ -1,0 +1,66 @@
+
+------------------------------------------------------------------------------------------------------------------------
+CodeT5SmallClassifier training (Within_Domain_ML_DL)
+------------------------------------------------------------------------------------------------------------------------
+Device: cuda
+Training config: {'learning_rate': 0.0002, 'weight_decay': 0.01, 'epochs': 5, 'batch_size': 8, 'gradient_accumulation_steps': 4, 'warmup_ratio': 0.06, 'max_grad_norm': 1.0, 'max_length': 512, 'length_bucketing': True, 'bucket_pool_factor': 50, 'class_weight': 'balanced', 'precision': 'auto', 'seed': 42, 'max_train_samples': 15000, 'max_val_samples': 8000, 'max_test_samples': None, 'eval_batch_size': 32, 'log_every': 50, 'checkpoint_every_updates': 200, 'early_stopping_patience': 2, 'early_stopping_min_delta': 0.0}
+Pipeline: train -> prune last.pt: True, prune best.pt: False
+
+Smoke run (row limits set): results are flagged and never reused or reported.
+Loaded train: 15,000 rows from C:\Users\abya\python\software-defect\data\processed\split\defectors\Within_Domain_ML_DL\codet5\Within_Domain_ML_DL_train.parquet
+Loaded val: 3,107 rows from C:\Users\abya\python\software-defect\data\processed\split\defectors\Within_Domain_ML_DL\codet5\Within_Domain_ML_DL_val.parquet
+
+Run codet5_Within_Domain_ML_DL_seed42: train=15,000 val=3,107 effective batch=32 precision=bf16
+    epoch 1 update 50: running loss 0.7213
+    epoch 1 update 100: running loss 0.7209
+    epoch 1 update 150: running loss 0.7099
+    epoch 1 update 200: running loss 0.7041
+    epoch 1 update 250: running loss 0.7043
+    epoch 1 update 300: running loss 0.6994
+    epoch 1 update 350: running loss 0.6968
+    epoch 1 update 400: running loss 0.6958
+    epoch 1 update 450: running loss 0.6951
+  epoch 1/5: train_loss=0.6954 val_loss=0.7172 val_PR-AUC=0.5218 val_ROC-AUC=0.5869 (858.2s)
+    epoch 2 update 50: running loss 0.6853
+    epoch 2 update 100: running loss 0.6790
+    epoch 2 update 150: running loss 0.6673
+    epoch 2 update 200: running loss 0.6597
+    epoch 2 update 250: running loss 0.6580
+    epoch 2 update 300: running loss 0.6524
+    epoch 2 update 350: running loss 0.6498
+    epoch 2 update 400: running loss 0.6476
+    epoch 2 update 450: running loss 0.6432
+  epoch 2/5: train_loss=0.6423 val_loss=0.6914 val_PR-AUC=0.6326 val_ROC-AUC=0.6734 (858.3s)
+    epoch 3 update 50: running loss 0.6053
+    epoch 3 update 100: running loss 0.6023
+    epoch 3 update 150: running loss 0.6043
+    epoch 3 update 200: running loss 0.6015
+    epoch 3 update 250: running loss 0.6036
+    epoch 3 update 300: running loss 0.5996
+    epoch 3 update 350: running loss 0.5983
+    epoch 3 update 400: running loss 0.5982
+    epoch 3 update 450: running loss 0.5963
+  epoch 3/5: train_loss=0.5950 val_loss=0.7298 val_PR-AUC=0.6511 val_ROC-AUC=0.7016 (858.2s)
+    epoch 4 update 50: running loss 0.5148
+    epoch 4 update 100: running loss 0.5238
+    epoch 4 update 150: running loss 0.5233
+    epoch 4 update 200: running loss 0.5288
+    epoch 4 update 250: running loss 0.5255
+    epoch 4 update 300: running loss 0.5248
+    epoch 4 update 350: running loss 0.5247
+    epoch 4 update 400: running loss 0.5228
+    epoch 4 update 450: running loss 0.5203
+  epoch 4/5: train_loss=0.5211 val_loss=0.6840 val_PR-AUC=0.6748 val_ROC-AUC=0.7210 (858.3s)
+    epoch 5 update 50: running loss 0.4352
+    epoch 5 update 100: running loss 0.4337
+    epoch 5 update 150: running loss 0.4199
+    epoch 5 update 200: running loss 0.4226
+    epoch 5 update 250: running loss 0.4232
+    epoch 5 update 300: running loss 0.4235
+    epoch 5 update 350: running loss 0.4260
+    epoch 5 update 400: running loss 0.4251
+    epoch 5 update 450: running loss 0.4238
+  epoch 5/5: train_loss=0.4243 val_loss=0.7680 val_PR-AUC=0.6617 val_ROC-AUC=0.7150 (859.1s)
+  best epoch 4: val PR-AUC=0.6748 | 4301.4s, 20.1 samples/s, peak VRAM=2185 MiB
+  pruned 1 file(s), freed 0.68 GB: codet5_Within_Domain_ML_DL_seed42_last.pt
+  checkpoint folder now uses 0.23 GB

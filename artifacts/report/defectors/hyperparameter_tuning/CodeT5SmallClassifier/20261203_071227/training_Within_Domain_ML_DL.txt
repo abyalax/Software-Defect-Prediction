@@ -1,0 +1,73 @@
+
+------------------------------------------------------------------------------------------------------------------------
+CodeT5SmallClassifier training (Within_Domain_ML_DL)
+------------------------------------------------------------------------------------------------------------------------
+Device: cuda
+Training config: {'learning_rate': 5e-05, 'weight_decay': 0.0, 'epochs': 3, 'batch_size': 8, 'gradient_accumulation_steps': 2, 'warmup_ratio': 0.2, 'max_grad_norm': 1.0, 'max_length': 512, 'length_bucketing': True, 'bucket_pool_factor': 50, 'class_weight': 'balanced', 'precision': 'auto', 'seed': 42, 'max_train_samples': 15000, 'max_val_samples': 8000, 'max_test_samples': None, 'eval_batch_size': 32, 'log_every': 50, 'checkpoint_every_updates': 200, 'early_stopping_patience': 2, 'early_stopping_min_delta': 0.0}
+Pipeline: train -> prune last.pt: True, prune best.pt: False
+
+Smoke run (row limits set): results are flagged and never reused or reported.
+Loaded train: 15,000 rows from C:\Users\abya\python\software-defect\data\processed\split\defectors\Within_Domain_ML_DL\codet5\Within_Domain_ML_DL_train.parquet
+Loaded val: 3,107 rows from C:\Users\abya\python\software-defect\data\processed\split\defectors\Within_Domain_ML_DL\codet5\Within_Domain_ML_DL_val.parquet
+
+Run codet5_Within_Domain_ML_DL_seed42: train=15,000 val=3,107 effective batch=16 precision=bf16
+    epoch 1 update 50: running loss 0.7189
+    epoch 1 update 100: running loss 0.7264
+    epoch 1 update 150: running loss 0.7260
+    epoch 1 update 200: running loss 0.7221
+    epoch 1 update 250: running loss 0.7207
+    epoch 1 update 300: running loss 0.7153
+    epoch 1 update 350: running loss 0.7145
+    epoch 1 update 400: running loss 0.7128
+    epoch 1 update 450: running loss 0.7107
+    epoch 1 update 500: running loss 0.7098
+    epoch 1 update 550: running loss 0.7085
+    epoch 1 update 600: running loss 0.7065
+    epoch 1 update 650: running loss 0.7049
+    epoch 1 update 700: running loss 0.7031
+    epoch 1 update 750: running loss 0.7018
+    epoch 1 update 800: running loss 0.7003
+    epoch 1 update 850: running loss 0.6989
+    epoch 1 update 900: running loss 0.6975
+  epoch 1/3: train_loss=0.6967 val_loss=0.7022 val_PR-AUC=0.5575 val_ROC-AUC=0.6067 (875.8s)
+    epoch 2 update 50: running loss 0.6539
+    epoch 2 update 100: running loss 0.6623
+    epoch 2 update 150: running loss 0.6623
+    epoch 2 update 200: running loss 0.6622
+    epoch 2 update 250: running loss 0.6606
+    epoch 2 update 300: running loss 0.6549
+    epoch 2 update 350: running loss 0.6563
+    epoch 2 update 400: running loss 0.6527
+    epoch 2 update 450: running loss 0.6530
+    epoch 2 update 500: running loss 0.6526
+    epoch 2 update 550: running loss 0.6484
+    epoch 2 update 600: running loss 0.6455
+    epoch 2 update 650: running loss 0.6466
+    epoch 2 update 700: running loss 0.6466
+    epoch 2 update 750: running loss 0.6439
+    epoch 2 update 800: running loss 0.6426
+    epoch 2 update 850: running loss 0.6416
+    epoch 2 update 900: running loss 0.6401
+  epoch 2/3: train_loss=0.6391 val_loss=0.6897 val_PR-AUC=0.6105 val_ROC-AUC=0.6616 (874.9s)
+    epoch 3 update 50: running loss 0.6106
+    epoch 3 update 100: running loss 0.6259
+    epoch 3 update 150: running loss 0.6238
+    epoch 3 update 200: running loss 0.6121
+    epoch 3 update 250: running loss 0.6162
+    epoch 3 update 300: running loss 0.6114
+    epoch 3 update 350: running loss 0.6065
+    epoch 3 update 400: running loss 0.6052
+    epoch 3 update 450: running loss 0.6013
+    epoch 3 update 500: running loss 0.6011
+    epoch 3 update 550: running loss 0.5993
+    epoch 3 update 600: running loss 0.5968
+    epoch 3 update 650: running loss 0.5986
+    epoch 3 update 700: running loss 0.5986
+    epoch 3 update 750: running loss 0.5997
+    epoch 3 update 800: running loss 0.5986
+    epoch 3 update 850: running loss 0.5981
+    epoch 3 update 900: running loss 0.5971
+  epoch 3/3: train_loss=0.5968 val_loss=0.6979 val_PR-AUC=0.6052 val_ROC-AUC=0.6670 (877.9s)
+  best epoch 2: val PR-AUC=0.6105 | 2634.2s, 19.7 samples/s, peak VRAM=2185 MiB
+  pruned 1 file(s), freed 0.68 GB: codet5_Within_Domain_ML_DL_seed42_last.pt
+  checkpoint folder now uses 0.23 GB

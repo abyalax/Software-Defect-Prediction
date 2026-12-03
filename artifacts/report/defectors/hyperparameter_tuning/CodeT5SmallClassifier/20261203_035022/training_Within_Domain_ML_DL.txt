@@ -1,0 +1,66 @@
+
+------------------------------------------------------------------------------------------------------------------------
+CodeT5SmallClassifier training (Within_Domain_ML_DL)
+------------------------------------------------------------------------------------------------------------------------
+Device: cuda
+Training config: {'learning_rate': 0.0002, 'weight_decay': 0.1, 'epochs': 5, 'batch_size': 8, 'gradient_accumulation_steps': 4, 'warmup_ratio': 0.06, 'max_grad_norm': 1.0, 'max_length': 512, 'length_bucketing': True, 'bucket_pool_factor': 50, 'class_weight': 'balanced', 'precision': 'auto', 'seed': 42, 'max_train_samples': 15000, 'max_val_samples': 8000, 'max_test_samples': None, 'eval_batch_size': 32, 'log_every': 50, 'checkpoint_every_updates': 200, 'early_stopping_patience': 2, 'early_stopping_min_delta': 0.0}
+Pipeline: train -> prune last.pt: True, prune best.pt: False
+
+Smoke run (row limits set): results are flagged and never reused or reported.
+Loaded train: 15,000 rows from C:\Users\abya\python\software-defect\data\processed\split\defectors\Within_Domain_ML_DL\codet5\Within_Domain_ML_DL_train.parquet
+Loaded val: 3,107 rows from C:\Users\abya\python\software-defect\data\processed\split\defectors\Within_Domain_ML_DL\codet5\Within_Domain_ML_DL_val.parquet
+
+Run codet5_Within_Domain_ML_DL_seed42: train=15,000 val=3,107 effective batch=32 precision=bf16
+    epoch 1 update 50: running loss 0.7189
+    epoch 1 update 100: running loss 0.7117
+    epoch 1 update 150: running loss 0.7070
+    epoch 1 update 200: running loss 0.7063
+    epoch 1 update 250: running loss 0.7109
+    epoch 1 update 300: running loss 0.7050
+    epoch 1 update 350: running loss 0.7012
+    epoch 1 update 400: running loss 0.6974
+    epoch 1 update 450: running loss 0.6939
+  epoch 1/5: train_loss=0.6922 val_loss=0.6916 val_PR-AUC=0.5756 val_ROC-AUC=0.6246 (853.1s)
+    epoch 2 update 50: running loss 0.6584
+    epoch 2 update 100: running loss 0.6524
+    epoch 2 update 150: running loss 0.6459
+    epoch 2 update 200: running loss 0.6416
+    epoch 2 update 250: running loss 0.6421
+    epoch 2 update 300: running loss 0.6355
+    epoch 2 update 350: running loss 0.6349
+    epoch 2 update 400: running loss 0.6320
+    epoch 2 update 450: running loss 0.6284
+  epoch 2/5: train_loss=0.6278 val_loss=0.6543 val_PR-AUC=0.6331 val_ROC-AUC=0.6802 (853.1s)
+    epoch 3 update 50: running loss 0.5911
+    epoch 3 update 100: running loss 0.5746
+    epoch 3 update 150: running loss 0.5762
+    epoch 3 update 200: running loss 0.5744
+    epoch 3 update 250: running loss 0.5718
+    epoch 3 update 300: running loss 0.5690
+    epoch 3 update 350: running loss 0.5693
+    epoch 3 update 400: running loss 0.5694
+    epoch 3 update 450: running loss 0.5672
+  epoch 3/5: train_loss=0.5659 val_loss=0.7225 val_PR-AUC=0.6463 val_ROC-AUC=0.6972 (856.8s)
+    epoch 4 update 50: running loss 0.4803
+    epoch 4 update 100: running loss 0.4837
+    epoch 4 update 150: running loss 0.4818
+    epoch 4 update 200: running loss 0.4911
+    epoch 4 update 250: running loss 0.4880
+    epoch 4 update 300: running loss 0.4877
+    epoch 4 update 350: running loss 0.4883
+    epoch 4 update 400: running loss 0.4867
+    epoch 4 update 450: running loss 0.4859
+  epoch 4/5: train_loss=0.4862 val_loss=0.7573 val_PR-AUC=0.6327 val_ROC-AUC=0.6906 (941.8s)
+    epoch 5 update 50: running loss 0.3967
+    epoch 5 update 100: running loss 0.3960
+    epoch 5 update 150: running loss 0.3856
+    epoch 5 update 200: running loss 0.3888
+    epoch 5 update 250: running loss 0.3872
+    epoch 5 update 300: running loss 0.3861
+    epoch 5 update 350: running loss 0.3855
+    epoch 5 update 400: running loss 0.3846
+    epoch 5 update 450: running loss 0.3842
+  epoch 5/5: train_loss=0.3840 val_loss=0.8287 val_PR-AUC=0.6393 val_ROC-AUC=0.7056 (867.5s)
+  best epoch 3: val PR-AUC=0.6463 | 4380.4s, 19.8 samples/s, peak VRAM=2185 MiB
+  pruned 1 file(s), freed 0.68 GB: codet5_Within_Domain_ML_DL_seed42_last.pt
+  checkpoint folder now uses 0.23 GB

@@ -1,0 +1,150 @@
+{
+  "model": "codet5",
+  "scenario": "NonML_to_ML",
+  "frozen_at": "2026-12-02T21:53:11",
+  "git_commit": "ec14d7b1ff15155e5438ecf318101b9a34205aa5",
+  "hyperparameters": {
+    "learning_rate": 0.0002,
+    "effective_batch_size": 32,
+    "epochs": 5,
+    "warmup_ratio": 0.06,
+    "weight_decay": 0.01
+  },
+  "training_config": {
+    "learning_rate": 0.0002,
+    "weight_decay": 0.01,
+    "epochs": 5,
+    "batch_size": 8,
+    "gradient_accumulation_steps": 4,
+    "warmup_ratio": 0.06,
+    "max_grad_norm": 1.0,
+    "max_length": 512,
+    "length_bucketing": true,
+    "bucket_pool_factor": 50,
+    "class_weight": "balanced",
+    "precision": "auto",
+    "eval_batch_size": 32,
+    "log_every": 50,
+    "checkpoint_every_updates": 200,
+    "early_stopping_patience": 2,
+    "early_stopping_min_delta": 0.0
+  },
+  "classifier_config": {
+    "pretrained_name": "Salesforce/codet5-small",
+    "head_dropout": 0.1,
+    "num_labels": 2,
+    "gradient_checkpointing": true
+  },
+  "config_hash": "3742b0352afdf5a7",
+  "selection": {
+    "metric": "val_pr_auc",
+    "best_trial": "t03",
+    "best_val_pr_auc": 0.6664781990762267,
+    "default_val_pr_auc": 0.6294683296388119,
+    "gain_over_default": 0.0370098694374148,
+    "n_trials": 5,
+    "search_seed": 2026,
+    "tune_seed": 42,
+    "tune_fold": null,
+    "tune_train_samples": 15000,
+    "tune_val_samples": 8000,
+    "best_trial_overfit": {
+      "status": "overfit",
+      "epochs": 5,
+      "best_epoch": 4,
+      "min_val_loss_epoch": 2,
+      "val_loss_rise": 0.0562867405414581,
+      "final_train_loss": 0.4648301540891329,
+      "final_val_loss": 0.656922921538353,
+      "gap_at_best_epoch": 0.06795051023960108
+    }
+  },
+  "trials": [
+    {
+      "trial_id": "t00",
+      "hyperparameters": {
+        "learning_rate": 2e-05,
+        "effective_batch_size": 32,
+        "epochs": 3,
+        "warmup_ratio": 0.1,
+        "weight_decay": 0.01
+      },
+      "config_hash": "1e71286374643549",
+      "best_val_pr_auc": 0.6294683296388119,
+      "best_epoch": 3,
+      "epochs_run": 3,
+      "stopped_early": false,
+      "train_seconds": 3400.093555799991,
+      "timestamp": "2026-12-02T11:41:20"
+    },
+    {
+      "trial_id": "t01",
+      "hyperparameters": {
+        "learning_rate": 0.0002,
+        "effective_batch_size": 32,
+        "epochs": 5,
+        "warmup_ratio": 0.06,
+        "weight_decay": 0.1
+      },
+      "config_hash": "bbfa8b36dc16dfaf",
+      "best_val_pr_auc": 0.6573024833902154,
+      "best_epoch": 4,
+      "epochs_run": 5,
+      "stopped_early": false,
+      "train_seconds": 4826.080938000012,
+      "timestamp": "2026-12-02T18:48:08"
+    },
+    {
+      "trial_id": "t02",
+      "hyperparameters": {
+        "learning_rate": 3e-05,
+        "effective_batch_size": 64,
+        "epochs": 4,
+        "warmup_ratio": 0.2,
+        "weight_decay": 0.1
+      },
+      "config_hash": "7e5c6b315aabc722",
+      "best_val_pr_auc": 0.6421334078842189,
+      "best_epoch": 4,
+      "epochs_run": 4,
+      "stopped_early": false,
+      "train_seconds": 3657.1853875999986,
+      "timestamp": "2026-12-02T19:49:11"
+    },
+    {
+      "trial_id": "t03",
+      "hyperparameters": {
+        "learning_rate": 0.0002,
+        "effective_batch_size": 32,
+        "epochs": 5,
+        "warmup_ratio": 0.06,
+        "weight_decay": 0.01
+      },
+      "config_hash": "3742b0352afdf5a7",
+      "best_val_pr_auc": 0.6664781990762267,
+      "best_epoch": 4,
+      "epochs_run": 5,
+      "stopped_early": false,
+      "train_seconds": 4618.096276099999,
+      "timestamp": "2026-12-02T21:06:15"
+    },
+    {
+      "trial_id": "t04",
+      "hyperparameters": {
+        "learning_rate": 5e-05,
+        "effective_batch_size": 16,
+        "epochs": 3,
+        "warmup_ratio": 0.2,
+        "weight_decay": 0.0
+      },
+      "config_hash": "d76473397e65c90a",
+      "best_val_pr_auc": 0.6554986882536064,
+      "best_epoch": 3,
+      "epochs_run": 3,
+      "stopped_early": false,
+      "train_seconds": 2809.6617939000025,
+      "timestamp": "2026-12-02T21:53:11"
+    }
+  ],
+  "test_data_touched": false
+}
