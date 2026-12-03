@@ -83,7 +83,7 @@ class CommandCLI:
             return handler()
 
         except KeyboardInterrupt:
-            print("\nGracefully terminated by user (CTRL+C)")
+            print("\nTerminated. Process stopped gracefully")
             return 130
         except (OSError, ValueError) as error:
             parser.error(str(error))
