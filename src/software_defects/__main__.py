@@ -7,4 +7,4 @@ if __name__ == "__main__":
         raise SystemExit(main())
     except KeyboardInterrupt:
         print("\nGracefully terminated by user (CTRL+C)")
-        raise SystemExit(130)
+        raise SystemExit(130)  # noqa: B904

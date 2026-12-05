@@ -163,7 +163,9 @@ class ParserArgs:
             "--eval-batch-size",
             type=int,
             default=32,
-            help="Samples per validation/test batch (no gradients). Lower it (8-16) to save VRAM; scores are unchanged.",
+            help=(
+                "Samples per validation/test batch (no gradients)Lower it (8-16) to save VRAM; scores are unchanged."
+            ),
         )
         parser.add_argument("--learning-rate", type=float, default=2e-5)
         parser.add_argument("--weight-decay", type=float, default=0.01)

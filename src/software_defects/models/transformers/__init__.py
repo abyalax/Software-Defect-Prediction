@@ -11,4 +11,3 @@ __all__ = [
     "CodeT5SmallClassifier",
     "CODET5_DEFAULT",
 ]
-

@@ -292,7 +292,9 @@ class ClassifierTrainer:
             except RuntimeError as error:  # CUDA out of memory (OutOfMemoryError and AcceleratorError both)
                 if "out of memory" in str(error).lower():
                     # CUDA reports errors asynchronously, so the batch can be one or two off the failing one
-                    self._log(f"    validation failed near batch {number}/{n_batches} (width {width}, {len(indices)} samples)")
+                    self._log(
+                        f"    validation failed near batch {number}/{n_batches} (width {width}, {len(indices)} samples)"
+                    )  # noqa: E501
                     self._log_cuda_memory("at failure")
                 raise
         return scores, labels, loss_sum / max(n, 1)
