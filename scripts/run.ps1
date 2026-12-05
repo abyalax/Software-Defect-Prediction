@@ -1,15 +1,16 @@
 # 1. Taksir jam tuning (benchmark CodeBERT dan CodeT5 sudah ada). Atur --n-trials / --tune-train-samples sesuai hasilnya.
-uv run python -m software_defects tune --dataset defectors --model codebert --batch-size 4 --grad-accum 8 --gradient-checkpointing --dry-run
+# uv run python -m software_defects tune --dataset defectors --model codebert --batch-size 4 --grad-accum 8 --gradient-checkpointing --dry-run
 # Done
 
-uv run python -m software_defects tune --dataset defectors --model codet5  --batch-size 8 --grad-accum 4 --gradient-checkpointing --dry-run
+# uv run python -m software_defects tune --dataset defectors --model codet5  --batch-size 8 --grad-accum 4 --gradient-checkpointing --dry-run
 # Done
 
 # 2. Tuning (resumable). Flag batch/grad-accum sama dengan run train kamu sebelumnya.
-uv run python -m software_defects tune --dataset defectors --model codebert --batch-size 4 --grad-accum 8 --gradient-checkpointing --resume 
+# uv run python -m software_defects tune --dataset defectors --model codebert --batch-size 4 --grad-accum 8 --gradient-checkpointing --resume 
 # Done
 
 # Paused On this Command
+$env:PYTORCH_CUDA_ALLOC_CONF = "garbage_collection_threshold:0.8"
 uv run python -m software_defects tune --dataset defectors --model codet5  --batch-size 8 --grad-accum 4 --gradient-checkpointing
 
 uv run python -m software_defects learning-curves --dataset defectors --stage tuning

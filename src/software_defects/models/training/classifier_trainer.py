@@ -21,6 +21,10 @@ from software_defects.models.training.length_bucket_loader import LengthBucketLo
 NO_DECAY_MARKERS = ("bias", "LayerNorm.weight", "layer_norm.weight")
 
 
+# Validation batches between two memory lines of the log
+VALIDATION_LOG_EVERY = 25
+
+
 class ClassifierTrainer:
     """Fine-tune a binary classifier with mixed precision, gradient accumulation and resumable checkpoints.
 
@@ -117,6 +121,7 @@ class ClassifierTrainer:
             else:
                 start_epoch, carried_seconds, partial = loaded
                 self._release_cuda_cache()
+                self._log_cuda_memory("after resume")
                 result.resumed_from_epoch = start_epoch
                 if partial is not None:
                     result.resumed_from_update = partial["updates_done"]
@@ -155,7 +160,9 @@ class ClassifierTrainer:
             # Training leaves the allocator full of blocks sized for 8-sample training batches; give them back
             # before the validation batches (wider, no checkpointing) ask for large attention tensors.
             self._release_cuda_cache()
+            self._log_cuda_memory(f"epoch {epoch} before validation")
             scores, labels, val_loss = self.predict(val_loader)
+            self._log_cuda_memory(f"epoch {epoch} after validation")
             self._release_cuda_cache()
             pr_auc = float(average_precision_score(labels, scores)) if len(np.unique(labels)) > 1 else float("nan")
             roc_auc = float(roc_auc_score(labels, scores)) if len(np.unique(labels)) > 1 else float("nan")
@@ -188,6 +195,30 @@ class ClassifierTrainer:
         result.best_checkpoint = str(self._best_path) if self._best_path else None
         result.last_checkpoint = str(self._last_path) if self._last_path else None
         return result
+
+    def _log_cuda_memory(self, tag: str) -> None:
+        """Log where the GPU memory is: this process's tensors, its allocator cache, and everything else.
+
+        ``outside`` is what the card holds beyond this process's allocator (the CUDA context, about 0.3-0.5 GB, plus
+        every other program using the GPU). A large ``outside`` means VRAM is lost to other processes, not to
+        fragmentation inside the training.
+        """
+        if self._device.type != "cuda":
+            return
+        try:
+            free, total = torch.cuda.mem_get_info(self._device)
+        except RuntimeError as error:  # a pending asynchronous CUDA error makes every device query fail
+            self._log(f"    mem[{tag}]: device query failed ({str(error).splitlines()[0]})")
+            return
+        allocated = torch.cuda.memory_allocated(self._device)
+        peak = torch.cuda.max_memory_allocated(self._device)
+        reserved = torch.cuda.memory_reserved(self._device)
+        mib = 2**20
+        self._log(
+            f"    mem[{tag}]: allocated={allocated / mib:.0f} peak_allocated={peak / mib:.0f} "
+            f"reserved={reserved / mib:.0f} free={free / mib:.0f} total={total / mib:.0f} MiB "
+            f"| outside={(total - free - reserved) / mib:.0f} MiB"
+        )
 
     def _release_cuda_cache(self) -> None:
         """Hand the cached but unused GPU blocks back (no effect on the maths, only on fragmentation).
@@ -228,14 +259,25 @@ class ClassifierTrainer:
         scores = np.zeros(n, dtype=np.float64)
         labels = np.zeros(n, dtype=np.int64)
         loss_sum = 0.0
-        for batch, indices in loader:
-            batch = {key: value.to(self._device) for key, value in batch.items()}
-            with self._autocast():
-                logits = self._model(batch["input_ids"], batch["attention_mask"])
-            logits = logits.float()
-            loss_sum += float(self._loss(logits, batch["labels"])) * len(indices)
-            scores[indices] = torch.softmax(logits, dim=-1)[:, 1].cpu().numpy()
-            labels[indices] = batch["labels"].cpu().numpy()
+        n_batches = len(loader)
+        for number, (batch, indices) in enumerate(loader, start=1):
+            width = int(batch["input_ids"].shape[1])
+            if number == 1 or number % VALIDATION_LOG_EVERY == 0:
+                self._log_cuda_memory(f"validation batch {number}/{n_batches} width {width}")
+            try:
+                batch = {key: value.to(self._device) for key, value in batch.items()}
+                with self._autocast():
+                    logits = self._model(batch["input_ids"], batch["attention_mask"])
+                logits = logits.float()
+                loss_sum += float(self._loss(logits, batch["labels"])) * len(indices)
+                scores[indices] = torch.softmax(logits, dim=-1)[:, 1].cpu().numpy()
+                labels[indices] = batch["labels"].cpu().numpy()
+            except RuntimeError as error:  # CUDA out of memory (OutOfMemoryError and AcceleratorError both)
+                if "out of memory" in str(error).lower():
+                    # CUDA reports errors asynchronously, so the batch can be one or two off the failing one
+                    self._log(f"    validation failed near batch {number}/{n_batches} (width {width}, {len(indices)} samples)")
+                    self._log_cuda_memory("at failure")
+                raise
         return scores, labels, loss_sum / max(n, 1)
 
     def _train_epoch(
@@ -295,6 +337,7 @@ class ClassifierTrainer:
                 update += 1
                 if config.log_every and update % config.log_every == 0:
                     self._log(f"    epoch {epoch} update {update}: running loss {loss_sum / n_samples:.4f}")
+                    self._log_cuda_memory(f"epoch {epoch} update {update}")
                 every = config.checkpoint_every_updates
                 if every and update % every == 0 and step < n_batches:
                     # Right after an update the gradients are zero, so the state below is a clean restart point.
