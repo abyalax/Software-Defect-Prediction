@@ -1,0 +1,150 @@
+{
+  "model": "codet5",
+  "scenario": "Within_Domain_Non_ML",
+  "frozen_at": "2026-12-03T17:06:29",
+  "git_commit": "05cacdaa1c15e96e9e7f29710b9edf354e999b64",
+  "hyperparameters": {
+    "learning_rate": 5e-05,
+    "effective_batch_size": 16,
+    "epochs": 3,
+    "warmup_ratio": 0.2,
+    "weight_decay": 0.0
+  },
+  "training_config": {
+    "learning_rate": 5e-05,
+    "weight_decay": 0.0,
+    "epochs": 3,
+    "batch_size": 8,
+    "gradient_accumulation_steps": 2,
+    "warmup_ratio": 0.2,
+    "max_grad_norm": 1.0,
+    "max_length": 512,
+    "length_bucketing": true,
+    "bucket_pool_factor": 50,
+    "class_weight": "balanced",
+    "precision": "auto",
+    "eval_batch_size": 32,
+    "log_every": 50,
+    "checkpoint_every_updates": 200,
+    "early_stopping_patience": 2,
+    "early_stopping_min_delta": 0.0
+  },
+  "classifier_config": {
+    "pretrained_name": "Salesforce/codet5-small",
+    "head_dropout": 0.1,
+    "num_labels": 2,
+    "gradient_checkpointing": true
+  },
+  "config_hash": "d76473397e65c90a",
+  "selection": {
+    "metric": "val_pr_auc",
+    "best_trial": "t04",
+    "best_val_pr_auc": 0.6931121116256695,
+    "default_val_pr_auc": 0.6793959859165962,
+    "gain_over_default": 0.013716125709073324,
+    "n_trials": 5,
+    "search_seed": 2026,
+    "tune_seed": 42,
+    "tune_fold": null,
+    "tune_train_samples": 15000,
+    "tune_val_samples": 8000,
+    "best_trial_overfit": {
+      "status": "ok",
+      "epochs": 3,
+      "best_epoch": 2,
+      "min_val_loss_epoch": 3,
+      "val_loss_rise": 0.0,
+      "final_train_loss": 0.5992223989049593,
+      "final_val_loss": 0.5982198188304901,
+      "gap_at_best_epoch": -0.04065916893482213
+    }
+  },
+  "trials": [
+    {
+      "trial_id": "t00",
+      "hyperparameters": {
+        "learning_rate": 2e-05,
+        "effective_batch_size": 32,
+        "epochs": 3,
+        "warmup_ratio": 0.1,
+        "weight_decay": 0.01
+      },
+      "config_hash": "1e71286374643549",
+      "best_val_pr_auc": 0.6793959859165962,
+      "best_epoch": 3,
+      "epochs_run": 3,
+      "stopped_early": false,
+      "train_seconds": 2863.399411999999,
+      "timestamp": "2026-12-03T08:44:15"
+    },
+    {
+      "trial_id": "t01",
+      "hyperparameters": {
+        "learning_rate": 0.0002,
+        "effective_batch_size": 32,
+        "epochs": 5,
+        "warmup_ratio": 0.06,
+        "weight_decay": 0.1
+      },
+      "config_hash": "bbfa8b36dc16dfaf",
+      "best_val_pr_auc": 0.6869050903595849,
+      "best_epoch": 1,
+      "epochs_run": 3,
+      "stopped_early": true,
+      "train_seconds": 2803.6854870000025,
+      "timestamp": "2026-12-03T09:31:04"
+    },
+    {
+      "trial_id": "t02",
+      "hyperparameters": {
+        "learning_rate": 3e-05,
+        "effective_batch_size": 64,
+        "epochs": 4,
+        "warmup_ratio": 0.2,
+        "weight_decay": 0.1
+      },
+      "config_hash": "7e5c6b315aabc722",
+      "best_val_pr_auc": 0.6890765217142548,
+      "best_epoch": 3,
+      "epochs_run": 4,
+      "stopped_early": false,
+      "train_seconds": 3705.6644642999963,
+      "timestamp": "2026-12-03T10:32:55"
+    },
+    {
+      "trial_id": "t03",
+      "hyperparameters": {
+        "learning_rate": 0.0002,
+        "effective_batch_size": 32,
+        "epochs": 5,
+        "warmup_ratio": 0.06,
+        "weight_decay": 0.01
+      },
+      "config_hash": "3742b0352afdf5a7",
+      "best_val_pr_auc": 0.6814108116632787,
+      "best_epoch": 1,
+      "epochs_run": 3,
+      "stopped_early": true,
+      "train_seconds": 3104.96832059999,
+      "timestamp": "2026-12-03T16:11:31"
+    },
+    {
+      "trial_id": "t04",
+      "hyperparameters": {
+        "learning_rate": 5e-05,
+        "effective_batch_size": 16,
+        "epochs": 3,
+        "warmup_ratio": 0.2,
+        "weight_decay": 0.0
+      },
+      "config_hash": "d76473397e65c90a",
+      "best_val_pr_auc": 0.6931121116256695,
+      "best_epoch": 2,
+      "epochs_run": 3,
+      "stopped_early": false,
+      "train_seconds": 3290.971873100003,
+      "timestamp": "2026-12-03T17:06:28"
+    }
+  ],
+  "test_data_touched": false
+}

@@ -222,6 +222,7 @@ class RunnerCLI:
             epochs=arguments.epochs,
             batch_size=arguments.batch_size,
             gradient_accumulation_steps=arguments.grad_accum,
+            eval_batch_size=arguments.eval_batch_size,
             warmup_ratio=arguments.warmup_ratio,
             max_length=arguments.max_length,
             length_bucketing=not arguments.no_length_bucketing,
@@ -391,6 +392,7 @@ class RunnerCLI:
             length_bucketing=not arguments.no_length_bucketing,
             class_weight=arguments.class_weight,
             precision=arguments.precision,
+            eval_batch_size=arguments.eval_batch_size,
             checkpoint_every_updates=arguments.checkpoint_every,
             early_stopping_patience=arguments.patience,
         )

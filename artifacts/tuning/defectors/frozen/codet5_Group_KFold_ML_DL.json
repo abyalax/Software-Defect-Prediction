@@ -1,0 +1,150 @@
+{
+  "model": "codet5",
+  "scenario": "Group_KFold_ML_DL",
+  "frozen_at": "2026-12-03T21:20:03",
+  "git_commit": "05cacdaa1c15e96e9e7f29710b9edf354e999b64",
+  "hyperparameters": {
+    "learning_rate": 0.0002,
+    "effective_batch_size": 32,
+    "epochs": 5,
+    "warmup_ratio": 0.06,
+    "weight_decay": 0.1
+  },
+  "training_config": {
+    "learning_rate": 0.0002,
+    "weight_decay": 0.1,
+    "epochs": 5,
+    "batch_size": 8,
+    "gradient_accumulation_steps": 4,
+    "warmup_ratio": 0.06,
+    "max_grad_norm": 1.0,
+    "max_length": 512,
+    "length_bucketing": true,
+    "bucket_pool_factor": 50,
+    "class_weight": "balanced",
+    "precision": "auto",
+    "eval_batch_size": 32,
+    "log_every": 50,
+    "checkpoint_every_updates": 200,
+    "early_stopping_patience": 2,
+    "early_stopping_min_delta": 0.0
+  },
+  "classifier_config": {
+    "pretrained_name": "Salesforce/codet5-small",
+    "head_dropout": 0.1,
+    "num_labels": 2,
+    "gradient_checkpointing": true
+  },
+  "config_hash": "bbfa8b36dc16dfaf",
+  "selection": {
+    "metric": "val_pr_auc",
+    "best_trial": "t01",
+    "best_val_pr_auc": 0.6302198864923065,
+    "default_val_pr_auc": 0.5887309518154988,
+    "gain_over_default": 0.0414889346768077,
+    "n_trials": 5,
+    "search_seed": 2026,
+    "tune_seed": 42,
+    "tune_fold": 0,
+    "tune_train_samples": 15000,
+    "tune_val_samples": 8000,
+    "best_trial_overfit": {
+      "status": "overfit",
+      "epochs": 5,
+      "best_epoch": 3,
+      "min_val_loss_epoch": 2,
+      "val_loss_rise": 0.19190564358699125,
+      "final_train_loss": 0.37230516083737214,
+      "final_val_loss": 0.8123801511941225,
+      "gap_at_best_epoch": 0.16700979683114625
+    }
+  },
+  "trials": [
+    {
+      "trial_id": "t00",
+      "hyperparameters": {
+        "learning_rate": 2e-05,
+        "effective_batch_size": 32,
+        "epochs": 3,
+        "warmup_ratio": 0.1,
+        "weight_decay": 0.01
+      },
+      "config_hash": "1e71286374643549",
+      "best_val_pr_auc": 0.5887309518154988,
+      "best_epoch": 1,
+      "epochs_run": 3,
+      "stopped_early": false,
+      "train_seconds": 2535.756118999998,
+      "timestamp": "2026-12-03T17:48:49"
+    },
+    {
+      "trial_id": "t01",
+      "hyperparameters": {
+        "learning_rate": 0.0002,
+        "effective_batch_size": 32,
+        "epochs": 5,
+        "warmup_ratio": 0.06,
+        "weight_decay": 0.1
+      },
+      "config_hash": "bbfa8b36dc16dfaf",
+      "best_val_pr_auc": 0.6302198864923065,
+      "best_epoch": 3,
+      "epochs_run": 5,
+      "stopped_early": false,
+      "train_seconds": 4217.3325988,
+      "timestamp": "2026-12-03T18:59:11"
+    },
+    {
+      "trial_id": "t02",
+      "hyperparameters": {
+        "learning_rate": 3e-05,
+        "effective_batch_size": 64,
+        "epochs": 4,
+        "warmup_ratio": 0.2,
+        "weight_decay": 0.1
+      },
+      "config_hash": "7e5c6b315aabc722",
+      "best_val_pr_auc": 0.5639246954964288,
+      "best_epoch": 4,
+      "epochs_run": 4,
+      "stopped_early": false,
+      "train_seconds": 3331.3030153,
+      "timestamp": "2026-12-03T19:54:47"
+    },
+    {
+      "trial_id": "t03",
+      "hyperparameters": {
+        "learning_rate": 0.0002,
+        "effective_batch_size": 32,
+        "epochs": 5,
+        "warmup_ratio": 0.06,
+        "weight_decay": 0.01
+      },
+      "config_hash": "3742b0352afdf5a7",
+      "best_val_pr_auc": 0.6018301730882475,
+      "best_epoch": 1,
+      "epochs_run": 3,
+      "stopped_early": true,
+      "train_seconds": 2525.6239634999947,
+      "timestamp": "2026-12-03T20:36:57"
+    },
+    {
+      "trial_id": "t04",
+      "hyperparameters": {
+        "learning_rate": 5e-05,
+        "effective_batch_size": 16,
+        "epochs": 3,
+        "warmup_ratio": 0.2,
+        "weight_decay": 0.0
+      },
+      "config_hash": "d76473397e65c90a",
+      "best_val_pr_auc": 0.5927070930903305,
+      "best_epoch": 2,
+      "epochs_run": 3,
+      "stopped_early": false,
+      "train_seconds": 2580.0826844999974,
+      "timestamp": "2026-12-03T21:20:02"
+    }
+  ],
+  "test_data_touched": false
+}

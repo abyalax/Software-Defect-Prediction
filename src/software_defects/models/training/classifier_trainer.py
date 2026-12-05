@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import gc
 import math
 import os
 import time
@@ -115,6 +116,7 @@ class ClassifierTrainer:
                 self._log(f"Ignoring {self._last_path}: it belongs to another configuration or seed; starting fresh")
             else:
                 start_epoch, carried_seconds, partial = loaded
+                self._release_cuda_cache()
                 result.resumed_from_epoch = start_epoch
                 if partial is not None:
                     result.resumed_from_update = partial["updates_done"]
@@ -150,7 +152,11 @@ class ClassifierTrainer:
             train_seconds += time.perf_counter() - epoch_start
             samples_seen += n_samples
 
+            # Training leaves the allocator full of blocks sized for 8-sample training batches; give them back
+            # before the validation batches (wider, no checkpointing) ask for large attention tensors.
+            self._release_cuda_cache()
             scores, labels, val_loss = self.predict(val_loader)
+            self._release_cuda_cache()
             pr_auc = float(average_precision_score(labels, scores)) if len(np.unique(labels)) > 1 else float("nan")
             roc_auc = float(roc_auc_score(labels, scores)) if len(np.unique(labels)) > 1 else float("nan")
             record = EpochRecord(epoch, train_loss, val_loss, pr_auc, roc_auc, time.perf_counter() - epoch_start)
@@ -182,6 +188,17 @@ class ClassifierTrainer:
         result.best_checkpoint = str(self._best_path) if self._best_path else None
         result.last_checkpoint = str(self._last_path) if self._last_path else None
         return result
+
+    def _release_cuda_cache(self) -> None:
+        """Hand the cached but unused GPU blocks back (no effect on the maths, only on fragmentation).
+
+        Called after a checkpoint is restored and after every validation pass. Training and validation use batches
+        of many different widths, so the allocator otherwise keeps blocks of the wrong size around and can run out
+        of memory with far less than the card's capacity actually in use.
+        """
+        if self._device.type == "cuda":
+            gc.collect()
+            torch.cuda.empty_cache()
 
     def _should_stop(self, result: TrainingResult) -> bool:
         """Early-stopping rule: no validation PR-AUC gain for ``early_stopping_patience`` epochs."""
@@ -345,7 +362,8 @@ class ClassifierTrainer:
     def _load_best(self) -> None:
         """Load the best weights back into the model."""
         if self._best_path is not None and self._best_path.exists():
-            self._model.load_state_dict(torch.load(self._best_path, map_location=self._device))
+            # Through the CPU: a map_location on the GPU would first put a second copy of the weights there
+            self._model.load_state_dict(torch.load(self._best_path, map_location="cpu"))
         elif self._best_state is not None:
             self._model.load_state_dict(self._best_state)
 
@@ -392,7 +410,10 @@ class ClassifierTrainer:
             run signature. Checkpoints written before the mid-epoch feature have no ``partial`` key and resume at
             the epoch boundary as before.
         """
-        state = torch.load(self._last_path, map_location=self._device, weights_only=False)
+        # Through the CPU: with map_location on the GPU the model, both Adam moments and the scaler would sit on the
+        # GPU a second time (about 0.7 GB for CodeT5-small). That block stays in the caching allocator after the
+        # state dict is gone and fragments the memory the resumed run needs.
+        state = torch.load(self._last_path, map_location="cpu", weights_only=False)
         recorded = state.get("signature")
         if (
             self._signature is not None

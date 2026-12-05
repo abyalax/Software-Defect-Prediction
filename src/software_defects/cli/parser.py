@@ -159,6 +159,12 @@ class ParserArgs:
         parser.add_argument("--epochs", type=int, default=3)
         parser.add_argument("--batch-size", type=int, default=8, help="Samples per micro-batch.")
         parser.add_argument("--grad-accum", type=int, default=4, help="Gradient accumulation steps.")
+        parser.add_argument(
+            "--eval-batch-size",
+            type=int,
+            default=32,
+            help="Samples per validation/test batch (no gradients). Lower it (8-16) to save VRAM; scores are unchanged.",
+        )
         parser.add_argument("--learning-rate", type=float, default=2e-5)
         parser.add_argument("--weight-decay", type=float, default=0.01)
         parser.add_argument("--warmup-ratio", type=float, default=0.1)
@@ -259,6 +265,12 @@ class ParserArgs:
         # precision and gradient checkpointing as in earlier ``train`` runs.
         tune.add_argument("--batch-size", type=int, default=8, help="Samples per micro-batch (hardware-driven).")
         tune.add_argument("--grad-accum", type=int, default=4, help="Accumulation steps of the default configuration.")
+        tune.add_argument(
+            "--eval-batch-size",
+            type=int,
+            default=32,
+            help="Samples per validation batch (no gradients). Lower it (8-16) to save VRAM; scores are unchanged.",
+        )
         tune.add_argument("--learning-rate", type=float, default=2e-5, help="Default learning rate (trial t00).")
         tune.add_argument("--weight-decay", type=float, default=0.01)
         tune.add_argument("--warmup-ratio", type=float, default=0.1)

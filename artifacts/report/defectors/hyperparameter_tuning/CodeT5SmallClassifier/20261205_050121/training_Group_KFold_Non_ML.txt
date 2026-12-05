@@ -1,0 +1,52 @@
+
+------------------------------------------------------------------------------------------------------------------------
+CodeT5SmallClassifier training (Group_KFold_Non_ML)
+------------------------------------------------------------------------------------------------------------------------
+Device: cuda
+Training config:
+{
+  "learning_rate": 0.0002,
+  "weight_decay": 0.1,
+  "epochs": 5,
+  "batch_size": 8,
+  "gradient_accumulation_steps": 4,
+  "warmup_ratio": 0.06,
+  "max_grad_norm": 1.0,
+  "max_length": 512,
+  "length_bucketing": true,
+  "bucket_pool_factor": 50,
+  "class_weight": "balanced",
+  "precision": "auto",
+  "seed": 42,
+  "max_train_samples": 15000,
+  "max_val_samples": 8000,
+  "max_test_samples": null,
+  "eval_batch_size": 32,
+  "log_every": 50,
+  "checkpoint_every_updates": 200,
+  "early_stopping_patience": 2,
+  "early_stopping_min_delta": 0.0
+}
+Pipeline: train -> prune last.pt: True, prune best.pt: False
+
+Smoke run (row limits set): results are flagged and never reused or reported.
+Loaded train: 15,000 rows from C:\Users\abya\python\software-defect\data\processed\split\defectors\Group_KFold_Non_ML\fold_0\codet5\Group_KFold_Non_ML_train.parquet
+Loaded val: 8,000 rows from C:\Users\abya\python\software-defect\data\processed\split\defectors\Group_KFold_Non_ML\fold_0\codet5\Group_KFold_Non_ML_val.parquet
+
+Run codet5_Group_KFold_Non_ML_fold0_seed42: train=15,000 val=8,000 effective batch=32 precision=bf16
+Resumed from C:\Users\abya\python\software-defect\artifacts\model\defectors\tuning\codet5_Group_KFold_Non_ML_t01\codet5_Group_KFold_Non_ML_fold0_seed42_last.pt after epoch 3 and 400 updates of epoch 4
+    epoch 4 update 450: running loss 0.5439
+  epoch 4/5: train_loss=0.5436 val_loss=0.6005 val_PR-AUC=0.7049 val_ROC-AUC=0.7578 (427.0s)
+    epoch 5 update 50: running loss 0.4731
+    epoch 5 update 100: running loss 0.4794
+    epoch 5 update 150: running loss 0.4739
+    epoch 5 update 200: running loss 0.4742
+    epoch 5 update 250: running loss 0.4737
+    epoch 5 update 300: running loss 0.4729
+    epoch 5 update 350: running loss 0.4738
+    epoch 5 update 400: running loss 0.4712
+    epoch 5 update 450: running loss 0.4713
+  epoch 5/5: train_loss=0.4717 val_loss=0.6380 val_PR-AUC=0.7100 val_ROC-AUC=0.7589 (913.0s)
+  best epoch 5: val PR-AUC=0.7100 | 5118.1s, 20.8 samples/s, peak VRAM=2184 MiB
+  pruned 1 file(s), freed 0.68 GB: codet5_Group_KFold_Non_ML_fold0_seed42_last.pt
+  checkpoint folder now uses 0.23 GB

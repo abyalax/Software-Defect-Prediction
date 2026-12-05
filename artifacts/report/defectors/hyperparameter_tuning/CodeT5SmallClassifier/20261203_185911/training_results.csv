@@ -1,0 +1,2 @@
+scenario,model,fold,seed,n_train,n_val,best_epoch,epochs_run,best_val_pr_auc,train_seconds,throughput_samples_per_second,peak_vram_mib,n_parameters,precision,effective_batch_size,best_checkpoint
+Group_KFold_ML_DL,codet5,0,42,15000,2283,4,4,0.5639246954964288,3331.3030153,20.755110841732993,2187.130859375,60755970,bf16,64,C:\Users\abya\python\software-defect\artifacts\model\defectors\tuning\codet5_Group_KFold_ML_DL_t02\codet5_Group_KFold_ML_DL_fold0_seed42_best.pt

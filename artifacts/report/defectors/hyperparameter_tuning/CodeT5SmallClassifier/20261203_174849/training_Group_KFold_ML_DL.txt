@@ -1,0 +1,89 @@
+
+------------------------------------------------------------------------------------------------------------------------
+CodeT5SmallClassifier training (Group_KFold_ML_DL)
+------------------------------------------------------------------------------------------------------------------------
+Device: cuda
+Training config:
+{
+  "learning_rate": 0.0002,
+  "weight_decay": 0.1,
+  "epochs": 5,
+  "batch_size": 8,
+  "gradient_accumulation_steps": 4,
+  "warmup_ratio": 0.06,
+  "max_grad_norm": 1.0,
+  "max_length": 512,
+  "length_bucketing": true,
+  "bucket_pool_factor": 50,
+  "class_weight": "balanced",
+  "precision": "auto",
+  "seed": 42,
+  "max_train_samples": 15000,
+  "max_val_samples": 8000,
+  "max_test_samples": null,
+  "eval_batch_size": 32,
+  "log_every": 50,
+  "checkpoint_every_updates": 200,
+  "early_stopping_patience": 2,
+  "early_stopping_min_delta": 0.0
+}
+Pipeline: train -> prune last.pt: True, prune best.pt: False
+
+Smoke run (row limits set): results are flagged and never reused or reported.
+Loaded train: 15,000 rows from C:\Users\abya\python\software-defect\data\processed\split\defectors\Group_KFold_ML_DL\fold_0\codet5\Group_KFold_ML_DL_train.parquet
+Loaded val: 2,283 rows from C:\Users\abya\python\software-defect\data\processed\split\defectors\Group_KFold_ML_DL\fold_0\codet5\Group_KFold_ML_DL_val.parquet
+
+Run codet5_Group_KFold_ML_DL_fold0_seed42: train=15,000 val=2,283 effective batch=32 precision=bf16
+    epoch 1 update 50: running loss 0.7098
+    epoch 1 update 100: running loss 0.7142
+    epoch 1 update 150: running loss 0.7150
+    epoch 1 update 200: running loss 0.7129
+    epoch 1 update 250: running loss 0.7074
+    epoch 1 update 300: running loss 0.7010
+    epoch 1 update 350: running loss 0.6959
+    epoch 1 update 400: running loss 0.6904
+    epoch 1 update 450: running loss 0.6844
+  epoch 1/5: train_loss=0.6811 val_loss=0.6610 val_PR-AUC=0.5846 val_ROC-AUC=0.6743 (841.8s)
+    epoch 2 update 50: running loss 0.6273
+    epoch 2 update 100: running loss 0.6350
+    epoch 2 update 150: running loss 0.6272
+    epoch 2 update 200: running loss 0.6207
+    epoch 2 update 250: running loss 0.6167
+    epoch 2 update 300: running loss 0.6069
+    epoch 2 update 350: running loss 0.6060
+    epoch 2 update 400: running loss 0.6019
+    epoch 2 update 450: running loss 0.5996
+  epoch 2/5: train_loss=0.5979 val_loss=0.6205 val_PR-AUC=0.6192 val_ROC-AUC=0.6994 (840.9s)
+    epoch 3 update 50: running loss 0.5580
+    epoch 3 update 100: running loss 0.5534
+    epoch 3 update 150: running loss 0.5449
+    epoch 3 update 200: running loss 0.5472
+    epoch 3 update 250: running loss 0.5506
+    epoch 3 update 300: running loss 0.5519
+    epoch 3 update 350: running loss 0.5476
+    epoch 3 update 400: running loss 0.5448
+    epoch 3 update 450: running loss 0.5392
+  epoch 3/5: train_loss=0.5377 val_loss=0.7047 val_PR-AUC=0.6302 val_ROC-AUC=0.6965 (840.6s)
+    epoch 4 update 50: running loss 0.4684
+    epoch 4 update 100: running loss 0.4773
+    epoch 4 update 150: running loss 0.4769
+    epoch 4 update 200: running loss 0.4811
+    epoch 4 update 250: running loss 0.4750
+    epoch 4 update 300: running loss 0.4755
+    epoch 4 update 350: running loss 0.4739
+    epoch 4 update 400: running loss 0.4711
+    epoch 4 update 450: running loss 0.4684
+  epoch 4/5: train_loss=0.4677 val_loss=0.7486 val_PR-AUC=0.6009 val_ROC-AUC=0.6923 (840.0s)
+    epoch 5 update 50: running loss 0.3630
+    epoch 5 update 100: running loss 0.3771
+    epoch 5 update 150: running loss 0.3702
+    epoch 5 update 200: running loss 0.3724
+    epoch 5 update 250: running loss 0.3756
+    epoch 5 update 300: running loss 0.3791
+    epoch 5 update 350: running loss 0.3745
+    epoch 5 update 400: running loss 0.3725
+    epoch 5 update 450: running loss 0.3738
+  epoch 5/5: train_loss=0.3723 val_loss=0.8124 val_PR-AUC=0.5985 val_ROC-AUC=0.6932 (840.1s)
+  best epoch 3: val PR-AUC=0.6302 | 4217.3s, 20.5 samples/s, peak VRAM=2187 MiB
+  pruned 1 file(s), freed 0.68 GB: codet5_Group_KFold_ML_DL_fold0_seed42_last.pt
+  checkpoint folder now uses 0.23 GB
