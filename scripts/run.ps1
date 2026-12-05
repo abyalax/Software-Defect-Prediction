@@ -13,14 +13,17 @@
 # $env:PYTORCH_CUDA_ALLOC_CONF = "garbage_collection_threshold:0.8"
 # uv run python -m software_defects tune --dataset defectors --model codet5  --batch-size 8 --grad-accum 4 --gradient-checkpointing
 
-# Paused On this Command
-uv run python -m software_defects learning-curves --dataset defectors --stage tuning
+# uv run python -m software_defects learning-curves --dataset defectors --stage tuning
+# Done
 # Lihat pemenang tiap scenario: artifacts/tuning/defectors/frozen/*.json  (selection.best_trial, gain_over_default)
 
 # 3. 70 run final (latih + evaluasi test + hapus checkpoint). Ulangi sampai pending 0.
-uv run python -m software_defects finetune-all --dataset defectors --dry-run
-uv run python -m software_defects finetune-all --dataset defectors --model codebert --max-hours 10
-uv run python -m software_defects finetune-all --dataset defectors --model codet5  --max-hours 10
+# uv run python -m software_defects finetune-all --dataset defectors --dry-run
+# Done
+
+# Paused On this Command
+uv run python -m software_defects finetune-all --dataset defectors --model codebert
+uv run python -m software_defects finetune-all --dataset defectors --model codet5 
 
 # 4. Hasil akhir
 uv run python -m software_defects learning-curves --dataset defectors --stage final

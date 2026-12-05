@@ -6,5 +6,5 @@ if __name__ == "__main__":
     try:
         raise SystemExit(main())
     except KeyboardInterrupt:
-        print("\nGracefully terminated by user (CTRL+C)")
+        print("\nTerminated. Process stopped gracefully")
         raise SystemExit(130)  # noqa: B904
