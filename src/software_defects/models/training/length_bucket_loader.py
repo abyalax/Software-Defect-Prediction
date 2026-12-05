@@ -34,11 +34,11 @@ class LengthBucketLoader:
             labels: Binary label per sample.
             batch_size: Samples per batch.
             pad_token_id: Id used for padding.
-            shuffle: True for training (random order every epoch); False yields length-sorted batches for evaluation.
+            shuffle: True for training (random order every epoch); False yields length-sorted batches (widest first) for evaluation.
             bucketing: Sort by length inside pools of ``batch_size * pool_factor`` samples (training only).
             pool_factor: Pool size in batches.
             seed: Base seed; combined with the epoch set by ``set_epoch``.
-        """
+        """  # noqa: E501
         if len(input_ids) != len(labels):
             raise ValueError("input_ids and labels must have the same length")
         if batch_size < 1:
@@ -71,7 +71,9 @@ class LengthBucketLoader:
         """Return the sample indices of every batch for the current epoch."""
         n = len(self._input_ids)
         if not self._shuffle:
-            order = np.argsort(self._lengths, kind="stable")
+            # Widest batches first: the CUDA allocator then reserves its largest blocks once and every later,
+            # narrower batch fits in them. Ascending widths force a fresh, larger block for almost every batch.
+            order = np.argsort(-self._lengths, kind="stable")
             return [order[start : start + self._batch_size] for start in range(0, n, self._batch_size)]
 
         rng = np.random.default_rng(self._seed + self._epoch)

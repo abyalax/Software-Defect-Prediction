@@ -64,6 +64,7 @@ class ClassifierTrainer:
         self._accept_unsigned = accept_unsigned
         self._device = device or torch.device("cuda" if torch.cuda.is_available() else "cpu")
         self._model = model.to(self._device)
+        self._cap_allocator()
         self._best_path = best_path
         self._last_path = last_path
         self._log = log
@@ -219,6 +220,22 @@ class ClassifierTrainer:
             f"reserved={reserved / mib:.0f} free={free / mib:.0f} total={total / mib:.0f} MiB "
             f"| outside={(total - free - reserved) / mib:.0f} MiB"
         )
+
+    def _cap_allocator(self) -> None:
+        """Keep the allocator inside the physical VRAM.
+
+        On Windows (WDDM) the driver silently spills ``cudaMalloc`` into shared system memory, so the allocator
+        never sees a failure, never frees its cached blocks, and ``reserved`` grows past the card's capacity until
+        a later call dies with ``CUDA error: out of memory``. A per-process cap makes the allocator free its cache
+        and retry instead.
+        """
+        if self._device.type != "cuda":
+            return
+        free, total = torch.cuda.mem_get_info(self._device)
+        budget = free + torch.cuda.memory_reserved(self._device)  # what this process can really use
+        # This call, unlike the queries above, rejects a device without an index ("cuda" instead of "cuda:0")
+        index = self._device.index if self._device.index is not None else torch.cuda.current_device()
+        torch.cuda.set_per_process_memory_fraction(min(0.95 * budget / total, 1.0), index)
 
     def _release_cuda_cache(self) -> None:
         """Hand the cached but unused GPU blocks back (no effect on the maths, only on fragmentation).
