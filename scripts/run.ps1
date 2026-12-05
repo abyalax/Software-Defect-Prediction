@@ -6,13 +6,14 @@
 # Done
 
 # 2. Tuning (resumable). Flag batch/grad-accum sama dengan run train kamu sebelumnya.
+# $env:PYTORCH_CUDA_ALLOC_CONF = "garbage_collection_threshold:0.8"
 # uv run python -m software_defects tune --dataset defectors --model codebert --batch-size 4 --grad-accum 8 --gradient-checkpointing --resume 
 # Done
 
-# Paused On this Command
-$env:PYTORCH_CUDA_ALLOC_CONF = "garbage_collection_threshold:0.8"
-uv run python -m software_defects tune --dataset defectors --model codet5  --batch-size 8 --grad-accum 4 --gradient-checkpointing
+# $env:PYTORCH_CUDA_ALLOC_CONF = "garbage_collection_threshold:0.8"
+# uv run python -m software_defects tune --dataset defectors --model codet5  --batch-size 8 --grad-accum 4 --gradient-checkpointing
 
+# Paused On this Command
 uv run python -m software_defects learning-curves --dataset defectors --stage tuning
 # Lihat pemenang tiap scenario: artifacts/tuning/defectors/frozen/*.json  (selection.best_trial, gain_over_default)
 

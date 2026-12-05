@@ -21,10 +21,6 @@ from software_defects.models.training.length_bucket_loader import LengthBucketLo
 NO_DECAY_MARKERS = ("bias", "LayerNorm.weight", "layer_norm.weight")
 
 
-# Validation batches between two memory lines of the log
-VALIDATION_LOG_EVERY = 25
-
-
 class ClassifierTrainer:
     """Fine-tune a binary classifier with mixed precision, gradient accumulation and resumable checkpoints.
 
@@ -161,9 +157,11 @@ class ClassifierTrainer:
             # Training leaves the allocator full of blocks sized for 8-sample training batches; give them back
             # before the validation batches (wider, no checkpointing) ask for large attention tensors.
             self._release_cuda_cache()
-            self._log_cuda_memory(f"epoch {epoch} before validation")
+            if epoch % 50 == 0:
+                self._log_cuda_memory(f"epoch {epoch} before validation")
             scores, labels, val_loss = self.predict(val_loader)
-            self._log_cuda_memory(f"epoch {epoch} after validation")
+            if epoch % 50 == 0:
+                self._log_cuda_memory(f"epoch {epoch} after validation")
             self._release_cuda_cache()
             pr_auc = float(average_precision_score(labels, scores)) if len(np.unique(labels)) > 1 else float("nan")
             roc_auc = float(roc_auc_score(labels, scores)) if len(np.unique(labels)) > 1 else float("nan")
@@ -279,8 +277,6 @@ class ClassifierTrainer:
         n_batches = len(loader)
         for number, (batch, indices) in enumerate(loader, start=1):
             width = int(batch["input_ids"].shape[1])
-            if number == 1 or number % VALIDATION_LOG_EVERY == 0:
-                self._log_cuda_memory(f"validation batch {number}/{n_batches} width {width}")
             try:
                 batch = {key: value.to(self._device) for key, value in batch.items()}
                 with self._autocast():
@@ -356,7 +352,6 @@ class ClassifierTrainer:
                 update += 1
                 if config.log_every and update % config.log_every == 0:
                     self._log(f"    epoch {epoch} update {update}: running loss {loss_sum / n_samples:.4f}")
-                    self._log_cuda_memory(f"epoch {epoch} update {update}")
                 every = config.checkpoint_every_updates
                 if every and update % every == 0 and step < n_batches:
                     # Right after an update the gradients are zero, so the state below is a clean restart point.
