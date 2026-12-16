@@ -14,7 +14,7 @@ active/
 
 # Datasets
 data/raw/defectors/*
-data/processed/*
+data/processed/split*
 
 data/models/*
 
